@@ -12,3 +12,11 @@
 - Workspace connection enabled -> `POST /api/notes` HTTP 200 `{"name":"smoke.md","bytes":20,"verified":true}`; `GET /api/notes` returned the note from PostgreSQL.
 
 All smoke containers and the disposable `commander_smoke` database were removed after verification.
+
+## Policies and attribution production-image check — 2026-12-21
+- Rebuilt `thecommander-policy-smoke:test` from the final tree (multi-stage Node 22 + Python 3.13 image).
+- Ran the production container with `PORT=18001`, host-network isolated test PostgreSQL and disposable schema `commander_policy_smoke`.
+- `/health/live` -> `{"status":"alive"}`; `/health/ready` -> `{"status":"ready"}`; `/` -> HTTP 200.
+- Served bundle `/assets/index-DVx97bLp.js` contains `Policies & legal`, `Built by RafalW3bCraft` and `Privacy Policy`.
+- `/api/auth/status` -> `{"bootstrap_required":true}`.
+- Container and disposable schema removed after verification.

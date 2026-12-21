@@ -108,7 +108,8 @@
       "bootstrap": "HTTP 200",
       "document_upload_and_worker": "succeeded / ABSTAIN (test double)",
       "postgres_notes": "HTTP 200 and listed",
-      "evidence": "docs/evidence/docker-smoke.txt"
+      "evidence": "docs/evidence/docker-smoke.txt",
+      "policies_and_attribution_bundle": "verified in production image (Policies & legal, Built by RafalW3bCraft, Privacy Policy)"
     },
     "policies_and_attribution": {
       "policy_documents": 13,
