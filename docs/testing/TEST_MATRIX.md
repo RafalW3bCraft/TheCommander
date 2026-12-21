@@ -17,4 +17,4 @@
 | Cross-browser | Playwright | Chromium + Firefox | 13/13 each; WebKit blocked by host libs |
 | Docker image smoke | manual multi-container | Docker + PostgreSQL | Passed |
 | VisionPsy | deferred | Authorized local runtime + event window | Blocked by timing |
-| Policies and attribution | Playwright + Axe | Chromium (Firefox via cross-browser suite) | Passed; pre-login and authenticated policy navigation, table rendering, mobile reflow |
+| Policies and attribution | Playwright + Axe | Chromium + Firefox | Passed; pre-login/authenticated navigation, table rendering, attribution, Axe, 320–1920 px reflow |

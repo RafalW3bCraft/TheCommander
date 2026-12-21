@@ -11,7 +11,7 @@
 - `frontend/e2e/z-upgrade.spec.ts`: project scope, stale revisions, safe Markdown and memory index states.
 - `frontend/e2e/sandbox.spec.ts`: sandbox evidence, approval gating and export (offline UI mocks).
 - `frontend/e2e/documents.spec.ts`: upload, test-double Patram read, ACCEPT/REVIEW, human correction, audit trail, export, mobile reflow and Axe.
-- `frontend/e2e/policies.spec.ts`: policy access before and after sign-in, policy navigation, markdown table rendering, attribution, mobile reflow and Axe.
+- `frontend/e2e/policies.spec.ts`: policy access before and after sign-in, policy navigation, markdown table rendering, attribution, Axe and horizontal-overflow checks at 320, 375, 390, 412, 768, 1024, 1366, 1440 and 1920 px widths.
 
 ## Final local run
 

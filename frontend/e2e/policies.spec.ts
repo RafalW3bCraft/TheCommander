@@ -62,14 +62,29 @@ test("policies are readable before and after sign-in with attribution", async ({
   await expect(attribution).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
-  await page.setViewportSize({ width: 375, height: 812 });
   await page.getByRole("button", { name: "Privacy Policy" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Privacy Policy", level: 2 }),
-  ).toBeVisible();
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(1);
+  for (const [width, height] of [
+    [320, 568],
+    [375, 812],
+    [390, 844],
+    [412, 915],
+    [768, 1024],
+    [1024, 768],
+    [1366, 768],
+    [1440, 900],
+    [1920, 1080],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(
+      page.getByRole("heading", { name: "Privacy Policy", level: 2 }),
+    ).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(
+      overflow,
+      `horizontal overflow at ${width}x${height}`,
+    ).toBeLessThanOrEqual(1);
+  }
   expect(errors).toEqual([]);
 });
