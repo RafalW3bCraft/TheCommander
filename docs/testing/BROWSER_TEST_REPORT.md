@@ -28,3 +28,11 @@
 - Built the production multi-stage image, ran the API container plus a document-worker container against isolated PostgreSQL, and drove the app with Playwright Chromium.
 - Verified pre-login policies and attribution, owner bootstrap, all 11 navigation pages, memory creation, document upload/processing (labelled test double → ABSTAIN), reload persistence and re-login persistence.
 - Result: **ok**; 0 page errors, 0 server errors. Evidence: `docs/evidence/docker-browser-smoke.json` and `docs/evidence/docker-browser-*.png`.
+
+## Production-mode HTTPS browser smoke (local self-signed)
+
+- Ran the FastAPI app with `PRODUCTION=true`, `APP_ORIGIN=https://127.0.0.1:8443` and a self-signed certificate.
+- Playwright Chromium verified response headers: `Strict-Transport-Security: max-age=31536000`, CSP `default-src 'self'; ... frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store`.
+- Verified `commander_session` is `Secure`, `HttpOnly` and `SameSite=Strict`.
+- Verified owner bootstrap, memory creation, reload persistence, sign-out and sign-in persistence over HTTPS with 0 page errors.
+- Evidence: `docs/evidence/production-https-smoke.json`.

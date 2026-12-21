@@ -140,6 +140,28 @@
         "firefox"
       ],
       "note": "first-time owner bootstrap, provider setup, fixture AI request, refresh, sign-out/sign-in persistence"
+    },
+    "production_https_smoke": {
+      "status": "ok",
+      "base_url": "https://127.0.0.1:8443",
+      "production_mode": true,
+      "tls": "self-signed local certificate (ignoreHTTPSErrors in Playwright)",
+      "headers": {
+        "strict_transport_security": "max-age=31536000",
+        "content_security_policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+        "x_content_type_options": "nosniff",
+        "referrer_policy": "no-referrer",
+        "cache_control": "no-store"
+      },
+      "cookie": {
+        "name": "commander_session",
+        "secure": true,
+        "httpOnly": true,
+        "sameSite": "Strict"
+      },
+      "persistence": "memory survived reload, sign-out and re-login over HTTPS",
+      "page_errors": 0,
+      "evidence": "docs/evidence/production-https-smoke.json"
     }
   },
   "not_run_or_blocked": [

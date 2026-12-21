@@ -1,7 +1,8 @@
 # Known Limitations and Blockers
 
 ## Verified locally
-- Backend unit/integration tests, PostgreSQL migrations, worker logic, frontend build/lint and Chromium browser journeys.
+- Backend unit/integration tests, PostgreSQL migrations, worker logic, frontend build/lint, Chromium/Firefox browser journeys and first-time onboarding.
+- Production-mode HTTPS configuration locally with a self-signed certificate (HSTS, CSP, Secure cookies, persistence).
 - Document Intelligence with the labelled test double: upload, ACCEPT/REVIEW/ABSTAIN routing, review/correction, export and evaluation harness.
 
 ## Implemented but not live-verified

@@ -25,6 +25,7 @@
 - Backend: **243 passed, 7 skipped, 87.07% coverage** (599.44 s).
 - Browser: **Chromium 14/14 passed**; **Firefox 14/14 passed**; **first-time onboarding 2/2** (Chromium + Firefox, isolated fresh schema per browser); Policies page checked at 320–1920 px widths.
 - Production Docker image browser smoke: 11 pages, policies, bootstrap, memory reload/re-login persistence and document upload/worker passed with 0 page/server errors (`docs/evidence/docker-browser-smoke.json`).
+- Production-mode HTTPS browser smoke: HSTS, CSP, nosniff, no-referrer, no-store, Secure/HttpOnly/SameSite=Strict cookie and HTTPS persistence passed (`docs/evidence/production-https-smoke.json`).
 - WebKit: blocked by missing host libraries `libicu74` and `libjpeg-turbo8`.
 - Ruff, Ruff format, mypy (57 files), secret scan: passed.
 - Frontend format, lint, production build: passed.

@@ -20,3 +20,4 @@
 | Policies and attribution | Playwright + Axe | Chromium + Firefox | Passed; pre-login/authenticated navigation, table rendering, attribution, Axe, 320–1920 px reflow |
 
 | First-time onboarding | Playwright bootstrap suite | Fresh schema + Chromium/Firefox | Passed 2/2; bootstrap, provider setup, AI request, persistence |
+| Production-mode HTTPS | Playwright + local TLS | PRODUCTION=true + self-signed cert | Passed; headers, Secure cookies, bootstrap, persistence |

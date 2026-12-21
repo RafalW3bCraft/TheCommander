@@ -1,0 +1,20 @@
+{
+  "status": "ok",
+  "baseURL": "https://127.0.0.1:8443",
+  "productionMode": true,
+  "headers": {
+    "hsts": "max-age=31536000",
+    "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    "nosniff": "nosniff",
+    "referrerPolicy": "no-referrer",
+    "cacheControl": "no-store"
+  },
+  "cookie": {
+    "name": "commander_session",
+    "secure": true,
+    "httpOnly": true,
+    "sameSite": "Strict"
+  },
+  "persistence": "memory survived reload, sign-out and re-login over HTTPS",
+  "pageErrors": []
+}
