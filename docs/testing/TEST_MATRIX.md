@@ -22,3 +22,4 @@
 | First-time onboarding | Playwright bootstrap suite | Fresh schema + Chromium/Firefox | Passed 2/2; bootstrap, provider setup, AI request, persistence |
 | Production-mode HTTPS | Playwright + local TLS | PRODUCTION=true + self-signed cert | Passed; headers, Secure cookies, bootstrap, persistence |
 | Backup/restore drill | backup_smoke | Isolated temp DBs + Docker pg_dump/pg_restore | Passed; memory, settings, encrypted connection, migrations, notes archive |
+| Packaged release clean Compose | verify_package | Docker Compose v2 | Blocked on this host (no Compose plugin); manifest/archive verified, image smoke passed |

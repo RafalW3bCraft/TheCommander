@@ -13,6 +13,7 @@
 - Live Nebius/Tavily/GitHub provider calls: historical evidence exists, current credentials were not present.
 - Cross-browser (Firefox/WebKit) and full viewport matrix: only Chromium was run.
 - Real gVisor sandbox execution: not run.
+- Packaged-release clean Compose smoke (`scripts/verify_package.py`): blocked on this host because the Docker Compose plugin is not installed; the production Docker image itself was built and browser-verified directly. Re-run on a host with Docker Compose v2.
 
 ## Deferred by event timing
 - VisionPsy Track 2 implementation and five-case evaluation: official development period is 11–17 January 2027. No competition-specific code was written before that window.
