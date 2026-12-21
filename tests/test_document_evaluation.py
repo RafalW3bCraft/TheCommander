@@ -53,3 +53,29 @@ def test_test_double_cli_labels_fixture_results(tmp_path):
     assert (out / "failures.jsonl").is_file()
     assert (out / "manifest.json").is_file()
     assert "Test double only" in (out / "report.md").read_text()
+
+
+def test_cord_loader_reads_exported_test_json(tmp_path):
+    import json
+
+    from PIL import Image
+
+    from commander.document_intelligence.evaluate import load_cord_cases
+
+    image_path = tmp_path / "receipt.png"
+    Image.new("RGB", (100, 100), "white").save(image_path)
+    (tmp_path / "test.json").write_text(
+        json.dumps(
+            [
+                {
+                    "image_path": "receipt.png",
+                    "ground_truth": json.dumps({"gt_parse": {"total": {"total_price": "50.000"}}}),
+                }
+            ]
+        )
+    )
+    cases = load_cord_cases(tmp_path)
+    assert len(cases) == 1
+    assert cases[0].category == "cord_v2_test_indonesian"
+    assert str(cases[0].ground_truth_amount) == "50000"
+    assert cases[0].ground_truth_currency == "IDR"

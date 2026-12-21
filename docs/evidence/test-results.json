@@ -69,7 +69,8 @@
       "note": "test-double/HTTP-mock; real GPU test skipped"
     },
     "document_evaluation_tests": {
-      "passed": 3
+      "passed": 4,
+      "note": "synthetic suite, metrics and CORD loader contract"
     },
     "document_fixture_evaluation": {
       "cases": 60,
