@@ -69,7 +69,20 @@ def dispatch_due(db, settings):
             try:
                 check_admission(db, row["owner_id"], conn=conn)
             except DomainError:
-                conn.execute("UPDATE schedules SET paused=true WHERE id=%s", (row["id"],))
+                conn.execute(
+                    "UPDATE schedules SET paused=true,revision=revision+1 WHERE id=%s",
+                    (row["id"],),
+                )
+                continue
+            try:
+                skill = definition(row["skill"])
+            except DomainError:
+                # One legacy or retired skill must not abort dispatch for every
+                # other owner. Quarantine that schedule for explicit review.
+                conn.execute(
+                    "UPDATE schedules SET paused=true,revision=revision+1 WHERE id=%s",
+                    (row["id"],),
+                )
                 continue
             effective = resolve(db, settings, row["owner_id"])
             if count >= effective.max_daily_runs:
@@ -87,7 +100,7 @@ def dispatch_due(db, settings):
                     row["id"],
                     row["next_at"],
                     row["skill"],
-                    definition(row["skill"])["hash"],
+                    skill["hash"],
                     row["prompt"],
                     json(values(effective)),
                     row["project_id"],

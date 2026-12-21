@@ -128,7 +128,7 @@ class Broker:
             if not isinstance(item, dict) or not isinstance(item.get("html_url"), str):
                 raise DomainError("GitHub returned malformed issue", 502)
             url = item["html_url"]
-            if not url.startswith("https://github.com/" + repo + "/"):
+            if not url.lower().startswith(("https://github.com/" + repo + "/").lower()):
                 continue
             title = str(item.get("title", ""))[:300]
             excerpt = str(item.get("body") or "")[:1500]
@@ -142,7 +142,7 @@ class Broker:
 
     def search(self, run, query):
         conn = self.connections.get(run["owner_id"], "tavily")
-        domains = conn["config"].get("domains", [])
+        domains = [str(domain).lower() for domain in conn["config"].get("domains", [])]
         if not domains:
             raise DomainError(
                 "Set approved research domains in Tavily connection settings",
@@ -156,8 +156,9 @@ class Broker:
         for item in rows["results"][:5]:
             url = str(item.get("url", ""))
             parsed = urlparse(url)
+            hostname = (parsed.hostname or "").lower()
             if parsed.scheme != "https" or not any(
-                parsed.hostname == d or (parsed.hostname or "").endswith("." + d) for d in domains
+                hostname == d or hostname.endswith("." + d) for d in domains
             ):
                 continue
             title = str(item.get("title", ""))[:300]
@@ -186,8 +187,8 @@ class Broker:
         }
         # Models also wrap exact evidence links in Unicode citation brackets.
         # Delimiters end a URL; they do not authorize a different path or origin.
-        urls = set(re.findall(r"https?://[^\s)\]>】]+", text))
-        if any(url not in allowed and url.rstrip(".,;:!?") not in allowed for url in urls):
+        urls = set(re.findall(r"https?://[^\s)\]>】\"'`]+", text))
+        if any(url not in allowed and url.rstrip(".,;:!?\"'`”’") not in allowed for url in urls):
             raise DomainError("Model returned an unsupported citation", 502, "unsupported_citation")
         return allowed
 
@@ -352,18 +353,21 @@ class Broker:
             raise DomainError("Invalid issue confirmation", 502, "malformed_response")
         number = issue.get("number")
         expected = f"https://github.com/{args['repository']}/issues/{number}"
+        html_url = issue.get("html_url")
         if (
             not isinstance(number, int)
             or number <= 0
             or issue.get("body") != args["body"] + "\n\n" + marker
-            or issue.get("html_url") != expected
+            or not isinstance(html_url, str)
+            or html_url.lower() != expected.lower()
             or issue.get("title") != args["title"]
         ):
             raise DomainError("Issue could not be verified", 502, "unverified_write")
         receipt = {
             "provider": "github",
             "number": number,
-            "url": expected,
+            # Preserve GitHub's canonical casing while requiring the exact path.
+            "url": html_url,
             "verified_at": datetime.now(timezone.utc).isoformat(),
         }
         self.db.one(

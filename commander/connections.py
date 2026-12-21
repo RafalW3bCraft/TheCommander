@@ -23,7 +23,9 @@ def usable_secret(value):
 def owner_lock(db, owner):
     # Session lock serializes revoke/cancel against the dispatch boundary. Separate
     # transactions persist intent before I/O; process death releases the lock.
-    with db.connect() as conn:
+    # The request-level 15s statement timeout must not abort a waiter while a
+    # bounded model/provider call is still inside the critical section.
+    with db.connect(statement_timeout_ms=120000) as conn:
         conn.commit()
         conn.autocommit = True
         conn.execute("SELECT pg_advisory_lock(hashtextextended(%s, 719))", (str(owner),))
@@ -135,7 +137,7 @@ class Connections:
                 raise DomainError("Enter a real provider credential", 422, "unconfigured")
             config = {
                 "repository": data.repository,
-                "domains": data.domains,
+                "domains": [domain.lower() for domain in data.domains],
                 "enabled": data.enabled,
                 "expires_at": data.expires_at.isoformat() if data.expires_at else None,
             }
@@ -154,14 +156,23 @@ class Connections:
 
     def invalidate(self, owner, kind):
         if kind == "github":
+            affected = self.db.all(
+                "SELECT DISTINCT run_id FROM actions WHERE owner_id=%s AND status IN ('pending','approved')",
+                (owner,),
+            )
             self.db.one(
                 "UPDATE actions SET status='denied',error='Connection changed or revoked' WHERE owner_id=%s AND status IN ('pending','approved') RETURNING id",
                 (owner,),
             )
-            self.db.one(
-                "UPDATE runs SET status='failed',error='Connection changed or revoked',updated_at=now() WHERE owner_id=%s AND status='waiting_approval' RETURNING id",
-                (owner,),
-            )
+            run_ids = [row["run_id"] for row in affected]
+            if run_ids:
+                self.db.one(
+                    """UPDATE runs SET status='failed',error='Connection changed or revoked',updated_at=now()
+                       WHERE owner_id=%s AND id = ANY(%s) AND status IN ('waiting_approval','queued')
+                       AND NOT EXISTS(SELECT 1 FROM actions a WHERE a.run_id=runs.id AND a.status IN ('approved','executing','uncertain'))
+                       RETURNING id""",
+                    (owner, run_ids),
+                )
 
     def revoke(self, owner, kind):
         with owner_lock(self.db, owner):
@@ -240,6 +251,15 @@ class Connections:
                     raise ProviderError(
                         "Provider returned a different repository", 502, "unavailable_resource"
                     )
+                self.db.one(
+                    "UPDATE connections SET config=config || %s WHERE owner_id=%s AND kind=%s AND revision=%s RETURNING kind",
+                    (
+                        json({"repository": repository["full_name"]}),
+                        owner,
+                        kind,
+                        row["revision"],
+                    ),
+                )
                 detail = "Repository read verified. Issue-write permission is verified only when an approved issue succeeds."
             elif kind == "tavily":
                 if not row["config"].get("domains"):

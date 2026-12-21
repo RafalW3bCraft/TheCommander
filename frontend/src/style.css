@@ -114,6 +114,15 @@ aside {
   position: sticky;
   top: 0;
   height: 100vh;
+  overflow-y: auto;
+}
+.muted {
+  color: var(--muted);
+}
+.message,
+.sandbox-task strong,
+.sandbox-workspace p {
+  overflow-wrap: anywhere;
 }
 .brand {
   text-decoration: none;

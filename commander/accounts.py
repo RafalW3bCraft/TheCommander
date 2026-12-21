@@ -219,7 +219,11 @@ def disable(db, operator, owner):
                 "UPDATE schedules SET paused=true,revision=revision+1 WHERE owner_id=%s", (owner,)
             )
             conn.execute(
-                "UPDATE runs SET status='cancelled',error='Account disabled',updated_at=now(),lease_token=NULL,lease_until=NULL WHERE owner_id=%s AND status IN ('queued','running','waiting_approval')",
+                "UPDATE actions SET status='uncertain',error='Account disabled while action was executing' WHERE owner_id=%s AND status='executing'",
+                (owner,),
+            )
+            conn.execute(
+                "UPDATE runs SET status=CASE WHEN EXISTS(SELECT 1 FROM actions a WHERE a.run_id=runs.id AND a.status IN ('executing','uncertain')) THEN 'uncertain' ELSE 'cancelled' END,error='Account disabled',updated_at=now(),lease_token=NULL,lease_until=NULL WHERE owner_id=%s AND status IN ('queued','running','waiting_approval')",
                 (owner,),
             )
             conn.execute(

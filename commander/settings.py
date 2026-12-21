@@ -73,8 +73,21 @@ class Settings(BaseSettings):
             MemoryIndex(self.memory_index_url, self.memory_index_token)
         elif self.memory_index_token:
             raise ValueError("Memory index token requires an explicit index URL")
-        if self.production and not self.app_origin.startswith("https://"):
-            raise ValueError("Production APP_ORIGIN must use HTTPS")
+        if self.production:
+            from urllib.parse import urlsplit
+
+            parsed_origin = urlsplit(self.app_origin)
+            if (
+                parsed_origin.scheme != "https"
+                or not parsed_origin.hostname
+                or parsed_origin.username
+                or parsed_origin.password
+                or parsed_origin.path
+                or parsed_origin.query
+                or parsed_origin.fragment
+                or self.app_origin != f"https://{parsed_origin.netloc}"
+            ):
+                raise ValueError("Production APP_ORIGIN must be an exact HTTPS origin")
         if self.nebius_base_url.rstrip("/") not in {
             "https://api.tokenfactory.nebius.com/v1",
             "https://api.tokenfactory.us-central1.nebius.com/v1",

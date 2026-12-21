@@ -98,15 +98,31 @@ def cancel(db, owner, run_id):
     with owner_lock(db, owner):
         owned_run(db, owner, run_id)
         with db.connect() as conn:
+            # A write already in flight cannot be undone by cancellation. Keep it
+            # reconcilable instead of reporting a clean cancellation.
+            in_flight = conn.execute(
+                "SELECT 1 FROM actions WHERE run_id=%s AND status IN ('executing','uncertain') LIMIT 1",
+                (run_id,),
+            ).fetchone()
+            status = "uncertain" if in_flight else "cancelled"
+            error = (
+                "Cancellation requested while an external write was in flight; reconcile the receipt"
+                if in_flight
+                else None
+            )
             # One conditional write. A receipt restored while this waited must stay succeeded.
             row = conn.execute(
-                """UPDATE runs SET status='cancelled',lease_token=NULL,lease_until=NULL,updated_at=now()
+                """UPDATE runs SET status=%s,error=%s,lease_token=NULL,lease_until=NULL,updated_at=now()
                    WHERE id=%s AND owner_id=%s
                    AND status IN ('queued','running','waiting_approval','uncertain')
                    RETURNING id""",
-                (run_id, owner),
+                (status, error, run_id, owner),
             ).fetchone()
             if row:
+                conn.execute(
+                    "UPDATE actions SET status='uncertain',error='Cancellation requested while action was executing' WHERE run_id=%s AND status='executing'",
+                    (run_id,),
+                )
                 conn.execute(
                     "UPDATE actions SET status='denied',error='Run cancelled' WHERE run_id=%s AND status IN ('pending','approved')",
                     (run_id,),
@@ -117,7 +133,12 @@ def cancel(db, owner, run_id):
                         run_id,
                         json(
                             {
-                                "message": "Further actions stopped. Completed effects are not undone."
+                                "status": status,
+                                "message": (
+                                    "Cancellation recorded while an external write was in flight. Reconcile the action receipt; completed effects are not undone."
+                                    if in_flight
+                                    else "Further actions stopped. Completed effects are not undone."
+                                ),
                             }
                         ),
                     ),

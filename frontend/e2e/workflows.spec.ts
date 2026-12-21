@@ -94,7 +94,7 @@ test("desktop owner memory connections three skills approvals and receipts", asy
     await section
       .getByRole("button", { name: "Test connection", exact: true })
       .click();
-    await expect(section.getByText("validated", { exact: true })).toBeVisible();
+    await expect(section.getByText("Ready", { exact: true })).toBeVisible();
   }
   await page.getByRole("button", { name: "Skills", exact: true }).click();
   for (const name of [
@@ -611,14 +611,15 @@ test("empty memory and revoked inference show recoverable persisted states", asy
     .getByRole("button", { name: "Save connection", exact: true })
     .click();
   await nebius.getByRole("button", { name: "Revoke", exact: true }).click();
-  await expect(nebius.getByText("revoked", { exact: true })).toBeVisible();
+  await expect(nebius.getByText("Removed", { exact: true })).toBeVisible();
+  await nebius.locator('input[type="password"]').fill("placeholder");
   await nebius
     .getByRole("button", { name: "Save connection", exact: true })
     .click();
   await expect(nebius.getByRole("alert")).toContainText(
     "Enter a real provider credential",
   );
-  await expect(nebius.getByText("revoked", { exact: true })).toBeVisible();
+  await expect(nebius.getByText("Removed", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Assistant", exact: true }).click();
   const prompt = "Do not infer after the owner revoked the connection";

@@ -81,6 +81,18 @@ def create_app(settings=None, transport=None):
             status_code=409,
         )
 
+    @app.exception_handler(psycopg.errors.ForeignKeyViolation)
+    async def referenced(request, exc):
+        return JSONResponse(
+            {
+                "error": {
+                    "code": "conflict",
+                    "message": "This record is still referenced by retained data",
+                }
+            },
+            status_code=409,
+        )
+
     @app.exception_handler(Exception)
     async def unexpected(request, exc):
         return JSONResponse(
@@ -164,6 +176,15 @@ def create_app(settings=None, transport=None):
             "SELECT 1 FROM sandbox_heartbeats WHERE id='runner' AND seen_at>now()-interval '30 seconds'"
         ):
             raise DomainError("Sandbox runner is offline", 503, "worker_unavailable")
+        return {"status": "ready"}
+
+    @app.get("/health/worker", response_model=StatusView)
+    def health_worker():
+        row = db.one(
+            "SELECT bool_or(seen_at>now()-interval '30 seconds') AS online FROM worker_heartbeats"
+        )
+        if not row["online"]:
+            raise DomainError("Worker is offline", 503, "worker_unavailable")
         return {"status": "ready"}
 
     @app.get("/api/auth/status", response_model=AuthStatusView)
@@ -272,8 +293,11 @@ def create_app(settings=None, transport=None):
     if dist.exists():
         app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
 
-        @app.get("/")
-        def index():
-            return FileResponse(dist / "index.html")
+    @app.get("/")
+    def index():
+        entry = dist / "index.html"
+        if not entry.is_file():
+            raise DomainError("Frontend build is not available", 404, "frontend_missing")
+        return FileResponse(entry)
 
     return app

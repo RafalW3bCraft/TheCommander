@@ -65,12 +65,19 @@ type Artifact = {
   download_url: string;
 };
 const active = new Set(["queued", "running", "approved"]);
+const pollingStatuses = new Set([
+  "queued",
+  "running",
+  "approved",
+  "waiting_approval",
+]);
 export function SandboxPage({
   initialKind = "code",
 }: {
   initialKind?: "code" | "browser";
 }) {
   const refreshVersion = useRef(0);
+  const selectionVersion = useRef(0);
   const [status, setStatus] = useState<SandboxStatus | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [project, setProject] = useState("");
@@ -83,6 +90,9 @@ export function SandboxPage({
   const [busy, setBusy] = useState(false);
   const [reviewed, setReviewed] = useState(false);
   const [password, setPassword] = useState("");
+  const hasActive = jobs.some((job) => pollingStatuses.has(job.status));
+  const selectedId = selected?.id;
+  const selectedStatus = selected?.status;
   useEffect(() => {
     setReviewed(false);
     setPassword("");
@@ -130,13 +140,20 @@ export function SandboxPage({
     const poll = async () => {
       try {
         await refresh();
-        if (selected?.id && !disposed) {
+        if (!disposed) setError("");
+        if (
+          selectedId &&
+          !disposed &&
+          selectedStatus &&
+          pollingStatuses.has(selectedStatus)
+        ) {
+          const version = selectionVersion.current;
           const [detail, files, inference] = await Promise.all([
-            api<SandboxJob>("/sandbox/jobs/" + selected.id),
-            api<Artifact[]>("/sandbox/jobs/" + selected.id + "/artifacts"),
-            api<InferenceCall[]>("/sandbox/jobs/" + selected.id + "/calls"),
+            api<SandboxJob>("/sandbox/jobs/" + selectedId),
+            api<Artifact[]>("/sandbox/jobs/" + selectedId + "/artifacts"),
+            api<InferenceCall[]>("/sandbox/jobs/" + selectedId + "/calls"),
           ]);
-          if (!disposed) {
+          if (!disposed && version === selectionVersion.current) {
             setSelected(detail);
             setArtifacts(files);
             setCalls(inference);
@@ -148,12 +165,19 @@ export function SandboxPage({
       }
     };
     void poll();
+    const selectedActive =
+      !!selectedStatus && pollingStatuses.has(selectedStatus);
+    if (!selectedActive && !hasActive) {
+      return () => {
+        disposed = true;
+      };
+    }
     const timer = window.setInterval(() => void poll(), 2500);
     return () => {
       disposed = true;
       window.clearInterval(timer);
     };
-  }, [refresh, selected?.id]);
+  }, [refresh, selectedId, selectedStatus, hasActive]);
   const decision = (approve: boolean) =>
     action(async () => {
       if (!selected) return;
@@ -161,11 +185,13 @@ export function SandboxPage({
         await api("/auth/reauthenticate", "POST", { password });
         setPassword("");
       }
+      const version = selectionVersion.current;
       const result = await api<SandboxJob>(
         "/sandbox/jobs/" + selected.id + "/decision",
         "POST",
         { digest: selected.approval_digest, approve },
       );
+      if (version !== selectionVersion.current) return;
       setSelected(result);
       setReviewed(false);
       await refresh();
@@ -185,9 +211,11 @@ export function SandboxPage({
         public, non-sensitive tasks and an operator-approved site.
       </p>
       <div className="sandbox-health" role="status">
-        {status?.enabled ? "Execution enabled" : "Execution disabled"} ·{" "}
-        {status?.worker_online ? "Runner online" : "Runner offline"} ·{" "}
-        {status?.model || "Vultr model not configured"}
+        {!status
+          ? "Checking execution status…"
+          : `${status.enabled ? "Execution enabled" : "Execution disabled"} · ${
+              status.worker_online ? "Runner online" : "Runner offline"
+            } · ${status.model || "Vultr model not configured"}`}
         {status && (
           <small className="sandbox-capabilities">
             Runtime: {status.runtime} · Vision model:{" "}
@@ -318,9 +346,15 @@ export function SandboxPage({
               key={job.id}
               className="sandbox-task quiet"
               aria-pressed={selected?.id === job.id}
+              disabled={busy}
               onClick={() =>
                 void action(async () => {
-                  setSelected(await api<SandboxJob>("/sandbox/jobs/" + job.id));
+                  const version = ++selectionVersion.current;
+                  const detail = await api<SandboxJob>(
+                    "/sandbox/jobs/" + job.id,
+                  );
+                  if (version !== selectionVersion.current) return;
+                  setSelected(detail);
                   setArtifacts([]);
                   setCalls([]);
                   setReviewed(false);
@@ -335,11 +369,7 @@ export function SandboxPage({
             </button>
           ))}
         </section>
-        <section
-          aria-label="Sandbox task evidence"
-          className="card"
-          aria-live="polite"
-        >
+        <section aria-label="Sandbox task evidence" className="card">
           <h2>Execution evidence</h2>
           {!selected ? (
             <p>Select a task to inspect its evidence.</p>
@@ -351,7 +381,9 @@ export function SandboxPage({
                   Run ID: <code>{selected.id}</code>
                 </small>
               </p>
-              <p className="status">{selected.status.replaceAll("_", " ")}</p>
+              <p className="status" role="status">
+                {selected.status.replaceAll("_", " ")}
+              </p>
               {selected.status === "uncertain" && (
                 <p role="alert">
                   The write outcome is uncertain. Do not repeat it. The operator

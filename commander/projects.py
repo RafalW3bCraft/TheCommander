@@ -52,7 +52,15 @@ def delete(db, owner, project_id, revision):
         if row["is_default"]:
             raise DomainError("The default project cannot be deleted", 409)
         # Do not destroy conversations, schedules or memory implicitly.
-        for table in ("conversations", "runs", "schedules", "memories"):
+        for table in (
+            "conversations",
+            "runs",
+            "schedules",
+            "memories",
+            "sandbox_jobs",
+            "memory_index_jobs",
+            "memory_index_state",
+        ):
             from psycopg import sql
 
             if conn.execute(
@@ -61,6 +69,8 @@ def delete(db, owner, project_id, revision):
                 ),
                 (project_id,),
             ).fetchone():
-                raise DomainError("Project contains retained records; deletion is blocked", 409)
+                raise DomainError(
+                    "Project contains retained records; deletion is blocked", 409, "conflict"
+                )
         conn.execute("DELETE FROM projects WHERE id=%s AND owner_id=%s", (project_id, owner))
     return {"status": "deleted"}

@@ -83,9 +83,18 @@ export function ProjectSelector({
                   editing === "create" ? "POST" : "PATCH",
                   editing === "create" ? { name } : { name, revision },
                 );
-                await onSaved();
                 onSelect(project.id);
                 setEditing(null);
+                try {
+                  await onSaved();
+                } catch (refreshError) {
+                  setError(
+                    "Saved, but the project list could not refresh. Reload before another change." +
+                      (refreshError instanceof Error
+                        ? " " + refreshError.message
+                        : ""),
+                  );
+                }
               } catch (error) {
                 setError(
                   error instanceof Error

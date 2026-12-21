@@ -30,17 +30,23 @@ export function SettingsPage({
   const [notice, setNotice] = useState("");
   useEffect(() => {
     let active = true;
-    Promise.all([api<Settings>("/settings"), api<System>("/system/status")])
-      .then(([s, health]) => {
+    void api<Settings>("/settings")
+      .then((s) => {
         if (active) {
           setSettings(s);
           setProvider(s.effective.inference_provider ?? "nebius");
-          setSystem(health);
         }
       })
       .catch((e) => {
         if (active)
           setError(e instanceof Error ? e.message : "Unable to load settings");
+      });
+    void api<System>("/system/status")
+      .then((health) => {
+        if (active) setSystem(health);
+      })
+      .catch(() => {
+        /* System status is supplementary; model settings remain usable. */
       });
     return () => {
       active = false;
@@ -272,9 +278,10 @@ export function SettingsPage({
           </p>
           <p>
             Correct, export, or delete preferences in Memory. Delete a
-            conversation from Assistant. Deletion does not erase previous
-            messages, saved notes, provider copies, or backups. This is not
-            local-only processing or end-to-end encryption.
+            conversation from Assistant to remove its active message history.
+            Run records, saved notes, provider copies, and backups may still
+            retain related content. This is not local-only processing or
+            end-to-end encryption.
           </p>
           <button onClick={openMemory}>Manage memory</button>
         </section>

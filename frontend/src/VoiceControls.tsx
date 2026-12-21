@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   createRecognition,
   detectSpeechCapability,
@@ -27,6 +27,7 @@ export function DictationButton({
   onListeningChange?: (listening: boolean) => void;
 }) {
   const capability = useSpeechCapability();
+  const helpId = useId();
   const [listening, setListening] = useState(false);
   const [error, setError] = useState("");
   const recognitionRef = useRef<ReturnType<typeof createRecognition>>(null);
@@ -109,7 +110,7 @@ export function DictationButton({
         className={listening ? "" : "secondary"}
         aria-label={listening ? "Stop dictation" : "Start dictation"}
         aria-pressed={listening}
-        aria-describedby="dictation-help"
+        aria-describedby={helpId}
         disabled={disabled || !capability.stt}
         title={
           capability.stt
@@ -120,9 +121,9 @@ export function DictationButton({
         }
         onClick={() => (listening ? stop() : start())}
       >
-        {listening ? "Listening… stop" : "Dictate"}
+        {listening ? "Stop dictation" : "Start dictation"}
       </button>
-      <small id="dictation-help" role="status">
+      <small id={helpId} role="status">
         {error
           ? error
           : !capability.stt
@@ -157,7 +158,7 @@ export function SpeakReplyButton({ text }: { text: string }) {
       <button
         type="button"
         className="quiet"
-        aria-label={speaking ? "Stop reading aloud" : "Read reply aloud"}
+        aria-label={speaking ? "Stop reading aloud" : "Read aloud"}
         onClick={() => {
           if (speaking) {
             stopSpeaking();
@@ -180,7 +181,7 @@ export function SpeakReplyButton({ text }: { text: string }) {
           }, 400);
         }}
       >
-        {speaking ? "Stop reading" : "Read aloud"}
+        {speaking ? "Stop reading aloud" : "Read aloud"}
       </button>
       {error && (
         <small role="status" className="voice-playback-unavailable">

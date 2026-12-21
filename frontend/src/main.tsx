@@ -51,7 +51,8 @@ function useJob() {
       setPending((count) => count - 1);
     }
   }, []);
-  return { error, busy: pending > 0, run };
+  const clearError = useCallback(() => setError(""), []);
+  return { error, busy: pending > 0, run, clearError };
 }
 function ErrorBox({ error }: { error: string }) {
   return error ? (
@@ -597,6 +598,7 @@ function Composer({
   const { run: runJob, ...job } = useJob();
   const [prompt, setPrompt] = useState("");
   const dictationBase = useRef("");
+  const [listening, setListening] = useState(false);
   const [mode, setMode] = useState<components["schemas"]["RunView"]["mode"]>(
     skill === "conversation" ? "ask" : "automate",
   );
@@ -673,18 +675,23 @@ function Composer({
           required
           maxLength={8000}
           value={prompt}
-          onChange={(e) => setPrompt(e.target.value)}
+          onChange={(e) => {
+            setPrompt(e.target.value);
+            if (listening) dictationBase.current = e.target.value;
+          }}
         />
       </label>
       <DictationButton
         disabled={job.busy}
-        onListeningChange={(listening) => {
-          if (listening) dictationBase.current = prompt.replace(/\s+$/, "");
-          else dictationBase.current = "";
+        onListeningChange={(next) => {
+          setListening(next);
+          if (next) dictationBase.current = prompt.replace(/\s+$/, "");
         }}
-        onTranscript={(text) => {
+        onTranscript={(text, final) => {
           const base = dictationBase.current;
-          setPrompt((base ? base + " " : "") + text);
+          const combined = (base ? base + " " : "") + text;
+          setPrompt(combined);
+          if (final) dictationBase.current = combined;
         }}
       />
       <button disabled={job.busy || !prompt.trim()}>
@@ -710,7 +717,7 @@ function Today() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [conversation, setConversation] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
-  const { run: runJob, ...job } = useJob();
+  const { run: runJob, clearError, ...job } = useJob();
   const refreshProjects = useCallback(async () => {
     const result = await api<Project[]>("/projects");
     setProjects(result);
@@ -741,7 +748,8 @@ function Today() {
     setWorker(w);
     setConversations(c);
     setBudget(b);
-  }, [project]);
+    clearError();
+  }, [project, clearError]);
   const selectProject = (id: string) => {
     if (id === projectRef.current) return;
     projectRef.current = id;
@@ -767,9 +775,14 @@ function Today() {
     );
     return () => clearInterval(id);
   }, [refresh, runJob]);
+  const selectedStatus = runs.find((run) => run.id === selected)?.status;
+  const messagesConversation = useRef("");
   useEffect(() => {
     let active = true;
-    setMessages([]);
+    if (messagesConversation.current !== conversation) {
+      messagesConversation.current = conversation;
+      setMessages([]);
+    }
     if (conversation)
       void runJob(async () => {
         const history = await api<Message[]>(
@@ -780,7 +793,7 @@ function Today() {
     return () => {
       active = false;
     };
-  }, [conversation, runs, runJob]);
+  }, [conversation, selectedStatus, runJob]);
   return (
     <>
       <ErrorBox error={job.error} />
@@ -810,7 +823,10 @@ function Today() {
           <select
             aria-label="Conversation"
             value={conversation}
-            onChange={(e) => setConversation(e.target.value)}
+            onChange={(e) => {
+              setMessages([]);
+              setConversation(e.target.value);
+            }}
           >
             <option value="">New conversation</option>
             {conversations.map((c) => (
@@ -829,7 +845,7 @@ function Today() {
         ))}
         {project && (
           <Composer
-            key={project}
+            key={project + ":" + conversation}
             project={project}
             conversation={conversation || undefined}
             onCreated={(r) => {
@@ -1048,12 +1064,15 @@ function ActionCard({
 function RunDetail({ id, close }: { id: string; close: () => void }) {
   const [detail, setDetail] = useState<Detail | null>(null);
   const requestVersion = useRef(0);
-  const { run: runJob, ...job } = useJob();
+  const { run: runJob, clearError, ...job } = useJob();
   const refresh = useCallback(async () => {
     const version = ++requestVersion.current;
     const result = await api<Detail>("/runs/" + id);
-    if (version === requestVersion.current) setDetail(result);
-  }, [id]);
+    if (version === requestVersion.current) {
+      setDetail(result);
+      clearError();
+    }
+  }, [id, clearError]);
   useRunEvents(id, refresh, (error) => {
     void runJob(async () => {
       throw error;
@@ -1149,9 +1168,9 @@ function RunDetail({ id, close }: { id: string; close: () => void }) {
             ))}
           </details>
         </>
-      ) : (
+      ) : !job.error ? (
         <p role="status">Loading run…</p>
-      )}
+      ) : null}
     </section>
   );
 }
@@ -1586,7 +1605,7 @@ function ConnectionCard({
           <label>
             {delegated
               ? "Your personal API credential (replaces judge allowance)"
-              : c.status === "unconfigured" || c.status === "revoked"
+              : ["unconfigured", "revoked", "expired"].includes(c.status)
                 ? "API credential"
                 : "Replace credential (leave blank to keep)"}
             <input
@@ -1594,7 +1613,10 @@ function ConnectionCard({
               type="password"
               autoComplete="off"
               maxLength={4096}
-              required={delegated}
+              required={
+                delegated ||
+                ["unconfigured", "revoked", "expired"].includes(c.status)
+              }
             />
           </label>
         )}
@@ -1627,7 +1649,7 @@ function ConnectionCard({
               name="expires_at"
               type="datetime-local"
               defaultValue={
-                c.config.expires_at
+                c.config.expires_at && c.status !== "expired"
                   ? new Date(
                       new Date(c.config.expires_at).getTime() -
                         new Date(c.config.expires_at).getTimezoneOffset() *

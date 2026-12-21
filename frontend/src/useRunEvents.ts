@@ -93,8 +93,9 @@ export function useRunEvents(
       );
     };
     const scheduleFallback = () => {
-      if (disposed || blocked) return;
+      if (disposed || blocked || terminal) return;
       fallbackTimer = window.setTimeout(() => {
+        if (terminal || disposed || blocked) return;
         void read().finally(scheduleFallback);
       }, FALLBACK_MS);
     };
@@ -147,8 +148,10 @@ export function useRunEvents(
           // A malformed notification still falls back to authoritative GET.
         }
         invalidate();
-        if (terminal) closeSource();
-        else scheduleReconnect();
+        if (terminal) {
+          closeSource();
+          window.clearTimeout(fallbackTimer);
+        } else scheduleReconnect();
       });
       connection.addEventListener("session_expired", () => {
         if (disposed || blocked || connection !== source) return;

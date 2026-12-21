@@ -60,6 +60,11 @@ class Worker:
                     status = "uncertain"
                 else:
                     status = "queued" if row["attempts"] < 3 else "failed"
+                if status == "failed":
+                    conn.execute(
+                        "UPDATE actions SET status='denied',error='Run failed after recovery limit' WHERE run_id=%s AND status='approved'",
+                        (row["id"],),
+                    )
                 receipt = succeeded["receipt"] if succeeded else None
                 url = receipt.get("url") if isinstance(receipt, dict) else None
                 conn.execute(

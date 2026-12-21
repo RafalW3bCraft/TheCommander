@@ -289,7 +289,11 @@ def install_routes(app, db, operator_dependency):
                         (target["owner_id"],),
                     )
                     conn.execute(
-                        "UPDATE runs SET status='cancelled',error='Demo authorization revoked',updated_at=now(),lease_token=NULL,lease_until=NULL WHERE owner_id=%s AND status IN ('queued','running','waiting_approval') AND settings_snapshot->>'inference_provider'='vultr'",
+                        "UPDATE actions SET status='uncertain',error='Demo authorization revoked while action was executing' WHERE owner_id=%s AND status='executing'",
+                        (target["owner_id"],),
+                    )
+                    conn.execute(
+                        "UPDATE runs SET status=CASE WHEN EXISTS(SELECT 1 FROM actions a WHERE a.run_id=runs.id AND a.status IN ('executing','uncertain')) THEN 'uncertain' ELSE 'cancelled' END,error='Demo authorization revoked',updated_at=now(),lease_token=NULL,lease_until=NULL WHERE owner_id=%s AND status IN ('queued','running','waiting_approval') AND settings_snapshot->>'inference_provider'='vultr'",
                         (target["owner_id"],),
                     )
                     conn.execute(

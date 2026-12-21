@@ -29,6 +29,8 @@ class Vendor:
         self.issue = None
         self.fail_write = False
         self.mode = "normal"
+        self.large_evidence = False
+        self.citation_text = None
 
     def handle(self, request):
         body = json.loads(request.content) if request.content else None
@@ -48,7 +50,7 @@ class Vendor:
             result = (
                 self.completions.pop(0)
                 if self.completions
-                else {"content": "Fixture response for transport testing."}
+                else {"content": self.citation_text or "Fixture response for transport testing."}
             )
             return httpx.Response(
                 200,
@@ -63,6 +65,20 @@ class Vendor:
                 },
             )
         if path == "/search":
+            if self.large_evidence:
+                return httpx.Response(
+                    200,
+                    json={
+                        "results": [
+                            {
+                                "url": "https://docs.python.org/3/",
+                                "title": "Python docs " + str(i),
+                                "content": "E" * 3000,
+                            }
+                            for i in range(5)
+                        ]
+                    },
+                )
             return httpx.Response(
                 200,
                 json={
@@ -88,6 +104,19 @@ class Vendor:
         if path.endswith("/issues/42"):
             return httpx.Response(200, json=self.issue)
         if path.endswith("/issues"):
+            if self.large_evidence:
+                return httpx.Response(
+                    200,
+                    json=[
+                        {
+                            "number": i + 1,
+                            "title": "Existing bug " + str(i),
+                            "body": "I" * 1500,
+                            "html_url": f"https://github.com/fictional/project/issues/{i + 1}",
+                        }
+                        for i in range(20)
+                    ],
+                )
             return httpx.Response(
                 200,
                 json=[self.issue]
@@ -1037,7 +1066,8 @@ def test_cancel_does_not_clobber_success_committed_while_waiting(app, settings):
     while time.monotonic() < deadline:
         waiting = db.one(
             """SELECT 1 AS waiting FROM pg_stat_activity
-               WHERE position('cancelled' in query) > 0 AND wait_event_type='Lock' AND state='active'"""
+                   WHERE position('UPDATE runs SET status' in query) > 0
+                   AND wait_event_type='Lock' AND state='active'"""
         )
         if waiting:
             blocked = True

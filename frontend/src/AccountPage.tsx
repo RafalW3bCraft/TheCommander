@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, setCSRF, when, type User } from "./api";
 import type { components } from "./api-schema";
 import { DemoGrants } from "./DemoGrants";
@@ -39,8 +39,11 @@ export function AccountPage({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const refreshVersion = useRef(0);
   const refresh = useCallback(async () => {
-    setSessions(await api<Session[]>("/auth/sessions"));
+    const version = ++refreshVersion.current;
+    const result = await api<Session[]>("/auth/sessions");
+    if (version === refreshVersion.current) setSessions(result);
   }, []);
   const refreshAdmin = useCallback(async () => {
     const [people, invites] = await Promise.all([

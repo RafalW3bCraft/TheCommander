@@ -16,7 +16,7 @@ class Database:
         self.settings = settings
 
     @contextmanager
-    def connect(self):
+    def connect(self, *, statement_timeout_ms: int = 15000, lock_timeout_ms: int | None = None):
         with psycopg.connect(
             self.settings.database_url, row_factory=dict_row, connect_timeout=5
         ) as conn:
@@ -25,11 +25,15 @@ class Database:
                     sql.Identifier(self.settings.database_schema)
                 )
             )
-            conn.execute("SET statement_timeout = '15s'")
+            conn.execute(f"SET statement_timeout = '{int(statement_timeout_ms)}ms'")
+            if lock_timeout_ms is not None:
+                conn.execute(f"SET lock_timeout = '{int(lock_timeout_ms)}ms'")
             yield conn
 
     def migrate(self):
-        with self.connect() as conn:
+        # Migrations can backfill large tables and build indexes. The request
+        # timeout is deliberately not inherited by the migration connection.
+        with self.connect(statement_timeout_ms=300000, lock_timeout_ms=60000) as conn:
             conn.execute("SELECT pg_advisory_xact_lock(714893)")
             conn.execute(
                 sql.SQL("CREATE SCHEMA IF NOT EXISTS {}").format(
