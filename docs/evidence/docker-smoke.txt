@@ -20,3 +20,10 @@ All smoke containers and the disposable `commander_smoke` database were removed 
 - Served bundle `/assets/index-DVx97bLp.js` contains `Policies & legal`, `Built by RafalW3bCraft` and `Privacy Policy`.
 - `/api/auth/status` -> `{"bootstrap_required":true}`.
 - Container and disposable schema removed after verification.
+
+## Production-image browser smoke — 2026-12-21
+- Built `thecommander-browser-smoke:test`; ran API + document-worker containers against isolated PostgreSQL schema `commander_browser_smoke` with `DOCUMENT_ADAPTER=test_double` and `PRODUCTION=false`.
+- Playwright Chromium drove: pre-login policies and attribution, owner bootstrap, all 11 navigation pages, memory creation, document upload/processing (test double -> ABSTAIN), reload persistence, sign-out and sign-in persistence.
+- Result: `status: ok`, 0 page errors, 0 server errors (`docs/evidence/docker-browser-smoke.json`).
+- Screenshots: `docs/evidence/docker-browser-login.png`, `docker-browser-policies.png`, `docker-browser-assistant.png`, `docker-browser-memory.png`, `docker-browser-documents.png`.
+- Containers and disposable schema removed after verification.

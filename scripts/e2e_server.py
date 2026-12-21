@@ -3,6 +3,7 @@
 import atexit
 import hashlib
 import json
+import os
 import threading
 import uuid
 from pathlib import Path
@@ -32,7 +33,7 @@ settings = Settings(
     encryption_key=Fernet.generate_key().decode(),
     bootstrap_token="test-only-bootstrap-token-not-used-in-production",
     workspace_root=Path(".runtime") / schema,
-    app_origin="http://127.0.0.1:8010",
+    app_origin=os.environ.get("E2E_APP_ORIGIN", "http://127.0.0.1:8010"),
     document_intelligence_enabled=True,
     document_adapter="test_double",
     api_rate_limit_per_minute=5000,
@@ -111,11 +112,12 @@ def _scripted_adapter():
 document_adapter = _scripted_adapter()
 # Separate suites exercise real per-owner limits without sharing their request
 # budget. Production throttling remains unchanged.
-for username in ("browser-owner", "upgrade-browser-owner"):
-    db.one(
-        "INSERT INTO owners(username,password_hash,role) VALUES (%s,%s,'operator') RETURNING id",
-        (username, hasher.hash("fictional-browser-password")),
-    )
+if os.environ.get("E2E_BOOTSTRAP_ONLY") != "1":
+    for username in ("browser-owner", "upgrade-browser-owner"):
+        db.one(
+            "INSERT INTO owners(username,password_hash,role) VALUES (%s,%s,'operator') RETURNING id",
+            (username, hasher.hash("fictional-browser-password")),
+        )
 issues = []
 
 

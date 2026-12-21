@@ -29,10 +29,12 @@
 | Evaluation harness | Yes | Yes | N/A | Test double only | Not run | `test_document_evaluation.py`, fixture run |
 | VisionPsy | Deferred | N/A | N/A | Blocked timing | Not run | `hackathons/visionpsy/` |
 | Policies + attribution | Yes | N/A | Chromium + Firefox | Local bundle | Not run | `policies.spec.ts`, `docs/policies/` |
+| First-time onboarding | Yes | Yes | Chromium + Firefox | Fixture provider | Docker image browser smoke | `bootstrap.spec.ts` |
 
 ## D. Testing results
 - Backend local: **243 passed, 7 skipped, 87.07% coverage** (599.44 s).
-- Browser local: **Chromium 14/14 passed**; **Firefox 14/14 passed**; WebKit launch blocked by missing host libraries.
+- Browser local: **Chromium 14/14 passed**; **Firefox 14/14 passed**; **first-time onboarding 2/2** (Chromium + Firefox); WebKit launch blocked by missing host libraries.
+- Production Docker image browser smoke: 11 pages, policies, bootstrap, memory reload/re-login persistence and document upload/worker passed with 0 page/server errors.
 - GitHub Actions `verify`: passed on `integration/thecommander-next` and `feature/patram-document-intelligence` (runs 50766741696 / 50766748999 at `7f6354f`; policy/attribution commit CI pending).
 - Docker smoke: production image build, `$PORT`, health endpoints, run worker, document worker, upload and PostgreSQL notes passed.
 - Ruff, Ruff format, mypy, secret scan: passed.

@@ -49,7 +49,7 @@
     "playwright": {
       "passed": 14,
       "failed": 0,
-      "duration_seconds": 126.0,
+      "duration_seconds": 219.5,
       "browsers": [
         "chromium"
       ]
@@ -80,7 +80,7 @@
     "playwright_firefox": {
       "passed": 14,
       "failed": 0,
-      "duration_seconds": 168.0,
+      "duration_seconds": 220.5,
       "browsers": [
         "firefox"
       ]
@@ -110,7 +110,17 @@
       "document_upload_and_worker": "succeeded / ABSTAIN (test double)",
       "postgres_notes": "HTTP 200 and listed",
       "evidence": "docs/evidence/docker-smoke.txt",
-      "policies_and_attribution_bundle": "verified in production image (Policies & legal, Built by RafalW3bCraft, Privacy Policy)"
+      "policies_and_attribution_bundle": "verified in production image (Policies & legal, Built by RafalW3bCraft, Privacy Policy)",
+      "browser_smoke": {
+        "status": "ok",
+        "pages": 11,
+        "policies": "verified",
+        "memory": "persisted across reload and re-login",
+        "documents": "uploaded and processed (test double)",
+        "page_errors": 0,
+        "server_errors": 0,
+        "evidence": "docs/evidence/docker-browser-smoke.json"
+      }
     },
     "policies_and_attribution": {
       "policy_documents": 13,
@@ -120,6 +130,16 @@
       "browser_test": "frontend/e2e/policies.spec.ts",
       "chromium": "passed",
       "firefox": "passed"
+    },
+    "playwright_bootstrap": {
+      "passed": 2,
+      "failed": 0,
+      "duration_seconds": 61.1,
+      "browsers": [
+        "chromium",
+        "firefox"
+      ],
+      "note": "first-time owner bootstrap, provider setup, fixture AI request, refresh, sign-out/sign-in persistence"
     }
   },
   "not_run_or_blocked": [

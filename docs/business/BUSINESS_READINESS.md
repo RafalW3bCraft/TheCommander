@@ -10,7 +10,7 @@ This assessment separates what is verified from what is merely implemented or pl
 
 | Domain | Status | Verified evidence | Open requirements |
 |---|---|---|---|
-| Core product (auth, chat, memory, projects, schedules, approvals, notes) | **Ready locally** | 241 backend tests, Chromium + Firefox journeys, coverage 86.5% | Production browser acceptance after deploy |
+| Core product (auth, chat, memory, projects, schedules, approvals, notes) | **Ready locally** | 243 backend tests, Chromium + Firefox journeys (14/14 each), onboarding 2/2, coverage 87.07%, production-image browser smoke | Production browser acceptance after deploy |
 | Document Intelligence (BharatGen) | **Partial** | Upload, verification, review, export and evaluation harness verified with labelled test double | Real Patram 1.5 GPU inference, live stress-test results, CORD v2 run |
 | Visual Operator (VisionPsy) | **Blocked by event timing** | Architecture and five-case plan only | Implement and evaluate 11–17 Jan 2027 |
 | Security controls | **Partial** | Argon2, sessions, CSRF/Origin, encryption, approvals, rate limits, secret scan, dependency audits | Independent penetration test, production secret review, sandbox gVisor verification |

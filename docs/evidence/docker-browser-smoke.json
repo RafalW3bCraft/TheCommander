@@ -1,0 +1,10 @@
+{
+  "status": "ok",
+  "baseURL": "http://127.0.0.1:18001",
+  "pages": 11,
+  "policies": "verified",
+  "memory": "persisted across reload and re-login",
+  "documents": "uploaded and processed (test double)",
+  "pageErrors": [],
+  "serverErrors": []
+}

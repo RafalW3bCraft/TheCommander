@@ -23,7 +23,8 @@
 
 ## Latest verified results (2026-12-21)
 - Backend: **243 passed, 7 skipped, 87.07% coverage** (599.44 s).
-- Browser: **Chromium 14/14 passed** (2.1 min); **Firefox 14/14 passed** (2.7 min); Policies page checked at 320–1920 px widths.
+- Browser: **Chromium 14/14 passed**; **Firefox 14/14 passed**; **first-time onboarding 2/2** (Chromium + Firefox, isolated fresh schema per browser); Policies page checked at 320–1920 px widths.
+- Production Docker image browser smoke: 11 pages, policies, bootstrap, memory reload/re-login persistence and document upload/worker passed with 0 page/server errors (`docs/evidence/docker-browser-smoke.json`).
 - WebKit: blocked by missing host libraries `libicu74` and `libjpeg-turbo8`.
 - Ruff, Ruff format, mypy (57 files), secret scan: passed.
 - Frontend format, lint, production build: passed.
@@ -66,8 +67,12 @@ npm --prefix frontend run format:check
 npm --prefix frontend run lint
 npm --prefix frontend run build
 npm --prefix frontend run test:e2e
+npm --prefix frontend run test:e2e:bootstrap
+PW_BOOTSTRAP_FIREFOX=1 npm --prefix frontend run test:e2e:bootstrap   # Chromium + Firefox
 npm --prefix frontend run test:e2e:cross-browser -- --project=firefox
 npm --prefix frontend run policies:generate   # after editing docs/policies/*.md
+# Production-image browser smoke (after starting Docker API + document worker):
+# BASE_URL=http://127.0.0.1:18001 BOOTSTRAP_TOKEN=... DOCUMENTS=1 node frontend/scripts/docker_browser_smoke.mjs
 ```
 
 ## Environment requirements

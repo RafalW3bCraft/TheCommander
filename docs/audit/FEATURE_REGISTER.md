@@ -2,7 +2,7 @@
 
 | Feature ID | Feature | User goal | UI entry | Backend | Data/AI dependencies | Current status | Evidence | Remaining work |
 |---|---|---|---|---|---|---|---|---|
-| F-001 | Owner auth | Securely access private workspace | Login/Bootstrap | `auth.py`, `api.py` | PostgreSQL sessions | BROWSER_VERIFIED | `accounts.spec.ts` | Live production smoke |
+| F-001 | Owner auth | Securely access private workspace | Login/Bootstrap | `auth.py`, `api.py` | PostgreSQL sessions | BROWSER_VERIFIED | `accounts.spec.ts`, `bootstrap.spec.ts` | Live production smoke |
 | F-002 | Assistant conversations | Ask, plan, research and automate | Assistant | `engine.py`, `runs.py` | Provider, memory, projects | BROWSER_VERIFIED (fixture provider) | `workflows.spec.ts` | Live provider credentials |
 | F-003 | Persistent memory | Retain/control preferences | Memory | `memory.py` | PostgreSQL | BROWSER_VERIFIED | `workflows.spec.ts` | None local |
 | F-004 | Projects | Isolate work | Project selector | `projects.py` | PostgreSQL composite FKs | BROWSER_VERIFIED | `z-upgrade.spec.ts` | None local |
@@ -19,3 +19,4 @@
 | F-015 | Render deployment | Host production | Render | `render.yaml`, Docker | Render/PostgreSQL | BLOCKED (no credentials) | `docs/deployment/` | Deploy with owner approval |
 | F-016 | Policies and attribution | Read privacy/terms/policies in-app; see copyright and builder credit | Login/Policies | `frontend/src/PoliciesPage.tsx`, `policies.generated.ts` | Bundled `docs/policies/*.md` | BROWSER_VERIFIED | `policies.spec.ts` | Legal review and operator identity |
 | F-017 | Competitive and business analysis | Understand market position and launch blockers | Docs | `docs/business/` | Official web/GitHub/HF sources | DOCUMENTED | `COMPETITIVE_ANALYSIS.md`, `BUSINESS_READINESS.md` | Owner validation of pricing/segment |
+| F-018 | First-time onboarding | Create owner, configure provider, run task, reload and re-login | Bootstrap/Login | `api.py`, `main.tsx` | PostgreSQL, fixture provider | BROWSER_VERIFIED (Chromium + Firefox) | `bootstrap.spec.ts` | Live provider credentials |

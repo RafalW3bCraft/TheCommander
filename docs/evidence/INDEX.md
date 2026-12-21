@@ -36,3 +36,8 @@ Final backend/browser counts are in `docs/evidence/test-results.json` and `docs/
 - Competitive analysis: `docs/business/COMPETITIVE_ANALYSIS.md`.
 - Business readiness: `docs/business/BUSINESS_READINESS.md`.
 - Model/dataset license metadata verified via Hugging Face API on 2026-12-21.
+
+## Onboarding and production-image browser smoke
+- Onboarding browser test: `frontend/e2e/bootstrap.spec.ts` (Chromium + Firefox, isolated fresh schema per browser).
+- Results: `docs/evidence/browser-bootstrap-results.json` (2 passed).
+- Production Docker image browser smoke: `frontend/scripts/docker_browser_smoke.mjs`; result `docs/evidence/docker-browser-smoke.json`; screenshots `docs/evidence/docker-browser-*.png` (fictional data only).

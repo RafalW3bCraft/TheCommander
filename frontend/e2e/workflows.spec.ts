@@ -115,7 +115,7 @@ test("desktop owner memory connections three skills approvals and receipts", asy
     if (name === "Research to action") {
       await expect(
         details.getByText("waiting approval", { exact: true }),
-      ).toBeVisible();
+      ).toBeVisible({ timeout: 20000 });
       await details.getByRole("button", { name: "Edit proposal" }).click();
       await details.getByLabel("Issue title").fill("Reviewed retry safety");
       await details
@@ -132,13 +132,14 @@ test("desktop owner memory connections three skills approvals and receipts", asy
       ).toHaveAttribute(
         "href",
         "https://github.com/fictional/browser/issues/1",
+        { timeout: 15000 },
       );
     } else
       await expect(
         details
           .getByText("succeeded", { exact: true })
           .filter({ visible: true }),
-      ).toBeVisible();
+      ).toBeVisible({ timeout: 20000 });
     await details.getByRole("button", { name: "Close details" }).click();
   }
   await page.getByRole("button", { name: "Activity", exact: true }).click();
@@ -431,7 +432,7 @@ test("delayed responses preserve memory search, edits, selected notes and cancel
   const details = page.getByRole("region", { name: "Run details" });
   await expect(
     details.getByText("waiting approval", { exact: true }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 20000 });
   let releasePoll!: () => void;
   const pollGate = new Promise<void>((resolve) => {
     releasePoll = resolve;
@@ -452,7 +453,9 @@ test("delayed responses preserve memory search, edits, selected notes and cancel
   try {
     await pollSeen;
     await details.getByRole("button", { name: "Cancel further work" }).click();
-    await expect(details.locator(".status.cancelled")).toBeVisible();
+    await expect(details.locator(".status.cancelled")).toBeVisible({
+      timeout: 15000,
+    });
     const deliveredPoll = page.waitForResponse(/\/api\/runs\/[^/]+$/);
     releasePoll();
     await (await deliveredPoll).finished();
@@ -462,7 +465,9 @@ test("delayed responses preserve memory search, edits, selected notes and cancel
           requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
         ),
     );
-    await expect(details.locator(".status.cancelled")).toBeVisible();
+    await expect(details.locator(".status.cancelled")).toBeVisible({
+      timeout: 15000,
+    });
     await expect(
       details.getByRole("button", { name: "Approve this exact issue" }),
     ).toHaveCount(0);

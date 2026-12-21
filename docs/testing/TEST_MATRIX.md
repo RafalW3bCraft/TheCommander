@@ -14,7 +14,9 @@
 | Evaluation harness | pytest + CLI | Test double | Verified harness only |
 | CORD v2 | loader/CLI | External dataset | Blocked |
 | Render deployment | blueprint/runbooks | Render account | Blocked |
-| Cross-browser | Playwright | Chromium + Firefox | 13/13 each; WebKit blocked by host libs |
-| Docker image smoke | manual multi-container | Docker + PostgreSQL | Passed |
+| Cross-browser | Playwright | Chromium + Firefox | 14/14 each + onboarding 2/2; WebKit blocked by host libs |
+| Docker image smoke | manual multi-container + browser | Docker + PostgreSQL + Chromium | Passed; API/worker/upload/notes + 11-page browser journey |
 | VisionPsy | deferred | Authorized local runtime + event window | Blocked by timing |
 | Policies and attribution | Playwright + Axe | Chromium + Firefox | Passed; pre-login/authenticated navigation, table rendering, attribution, Axe, 320–1920 px reflow |
+
+| First-time onboarding | Playwright bootstrap suite | Fresh schema + Chromium/Firefox | Passed 2/2; bootstrap, provider setup, AI request, persistence |

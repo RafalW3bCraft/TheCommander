@@ -157,5 +157,15 @@
       "scripts/hourly_verification.sh",
       ".runtime/hourly/20261221T094537Z.json"
     ]
+  },
+  {
+    "id": "FEAT-019",
+    "name": "First-time owner onboarding journey",
+    "status": "BROWSER_VERIFIED",
+    "evidence": [
+      "frontend/e2e/bootstrap.spec.ts",
+      "frontend/playwright.bootstrap.config.ts",
+      "docs/evidence/browser-bootstrap-results.json"
+    ]
   }
 ]
