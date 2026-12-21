@@ -42,3 +42,4 @@ Final backend/browser counts are in `docs/evidence/test-results.json` and `docs/
 - Results: `docs/evidence/browser-bootstrap-results.json` (2 passed).
 - Production Docker image browser smoke: `frontend/scripts/docker_browser_smoke.mjs`; result `docs/evidence/docker-browser-smoke.json`; screenshots `docs/evidence/docker-browser-*.png` (fictional data only).
 - Production-mode HTTPS browser smoke: `docs/evidence/production-https-smoke.json` (self-signed local TLS; headers, Secure/HttpOnly/SameSite cookie, persistence).
+- Backup/restore drill: `docs/evidence/backup-restore.json` (re-run 2026-12-21 against current schema).
