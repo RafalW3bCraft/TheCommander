@@ -41,6 +41,19 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     memory_index_url: str = ""
     memory_index_token: str = ""
+    document_intelligence_enabled: bool = False
+    document_adapter: Literal["disabled", "patram_vllm", "patram_transformers", "test_double"] = (
+        "disabled"
+    )
+    patram_base_url: str = ""
+    patram_api_key: str = ""
+    patram_model: str = "bharatgenai/Patram1.5-7B"
+    patram_model_revision: str = ""
+    document_max_upload_bytes: int = Field(default=10_000_000, ge=1024, le=10_000_000)
+    document_max_pages: int = Field(default=5, ge=1, le=10)
+    document_max_image_pixels: int = Field(default=25_000_000, ge=100_000, le=100_000_000)
+    document_processing_timeout_seconds: int = Field(default=180, ge=30, le=600)
+    database_notes: bool = False
     github_token: str = ""
     github_repository: str = ""
     tavily_api_key: str = ""
@@ -73,6 +86,34 @@ class Settings(BaseSettings):
             MemoryIndex(self.memory_index_url, self.memory_index_token)
         elif self.memory_index_token:
             raise ValueError("Memory index token requires an explicit index URL")
+        if self.document_intelligence_enabled:
+            if self.document_adapter == "disabled":
+                raise ValueError("Document Intelligence requires an explicit adapter")
+            if self.document_adapter == "test_double" and self.production:
+                raise ValueError("The document test double is forbidden in production")
+            if self.document_adapter in ("patram_vllm", "patram_transformers"):
+                from urllib.parse import urlsplit
+
+                endpoint = urlsplit(self.patram_base_url)
+                if (
+                    endpoint.scheme not in ("http", "https")
+                    or not endpoint.hostname
+                    or endpoint.username
+                    or endpoint.password
+                    or endpoint.query
+                    or endpoint.fragment
+                ):
+                    raise ValueError(
+                        "PATRAM_BASE_URL must be an HTTP(S) endpoint without credentials"
+                    )
+                if endpoint.scheme == "http" and endpoint.hostname not in (
+                    "127.0.0.1",
+                    "localhost",
+                    "::1",
+                ):
+                    raise ValueError("Plain HTTP Patram endpoints are limited to loopback")
+                if not self.patram_model_revision:
+                    raise ValueError("PATRAM_MODEL_REVISION is required for live Patram inference")
         if self.production:
             from urllib.parse import urlsplit
 

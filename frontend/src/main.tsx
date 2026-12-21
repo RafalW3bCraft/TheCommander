@@ -1,4 +1,5 @@
 import { SandboxPage } from "./SandboxPage";
+import { DocumentsPage } from "./DocumentsPage";
 import { AccountPage, type Account } from "./AccountPage";
 import { MemorySearch } from "./MemorySearch";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -295,6 +296,7 @@ function App() {
         <nav aria-label="Primary">
           {[
             "Assistant",
+            "Documents",
             "Sandbox",
             "Run code",
             "Use browser",
@@ -342,6 +344,8 @@ function App() {
         </header>
         {page === "Assistant" ? (
           <Today />
+        ) : page === "Documents" ? (
+          <DocumentsPage />
         ) : ["Sandbox", "Run code", "Use browser"].includes(page) ? (
           <SandboxPage
             key={page}

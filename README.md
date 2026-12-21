@@ -1,26 +1,34 @@
 # TheCommander — Personal AI
 
-## Vultr / Blast Radius Zero (`vultr` branch)
+Owner-controlled personal AI engineering assistant with persistent memory, project
+scope, scoped research/GitHub tools, exact approvals, durable schedules, a gated
+sandbox workspace and **BharatGen Track 3 Document Intelligence** using Patram 1.5.
 
-This branch adds a dedicated **Sandbox** workspace: Vultr text/vision inference,
+Current product status and remaining blockers are in
+[docs/audit/KNOWN_LIMITATIONS.md](docs/audit/KNOWN_LIMITATIONS.md) and
+[docs/CODEX_CONTINUATION.md](docs/CODEX_CONTINUATION.md). The supported runtime is
+FastAPI + React/Vite + PostgreSQL + separate run and document workers.
+
+## Document Intelligence (BharatGen)
+
+The Documents workspace accepts bounded PNG/JPEG/PDF bills, runs the real Patram
+1.5 HTTP adapter when a private GPU runtime is configured, verifies printed final
+totals with deterministic checks, and routes each answer to ACCEPT, REVIEW or
+ABSTAIN. A clearly labelled test double is available for offline tests only and is
+refused in production. See [hackathons/bharatgen/README.md](hackathons/bharatgen/README.md).
+
+Real Patram GPU inference, live benchmark results, Render deployment and the
+`netzah.tech` cutover are **not yet verified** in this environment. VisionPsy
+competition work is deferred until the published 11–17 January 2027 window; see
+[hackathons/visionpsy/README.md](hackathons/visionpsy/README.md).
+
+## Preserved Vultr sandbox
+
+The dedicated **Sandbox** workspace preserves Vultr text/vision inference,
 disposable offline Python and constrained Playwright containers, project-scoped
 jobs, exact expiring browser approvals, containment receipts and evidence export.
-All existing application structure, provider keys/defaults and workflows are preserved.
-Sandbox execution is disabled until explicitly configured; task code never runs in the API.
-
-Read the [complete hackathon analysis and deployment guide](docs/VULTR_GUIDE.md),
-[implementation plan](docs/VULTR_PLAN.md), [verification status](docs/VULTR_VERIFICATION.md),
-and [Codex continuation prompt](docs/VULTR_CODEX_PROMPT.md), and
-[branch-only handoff](docs/VULTR_HANDOFF.md). A live Vultr deployment,
-real inference/vision evidence and final submission are **not yet verified**.
-The sections below describe the preserved earlier application and its historical evidence.
-
-> Enhancement branch: project scope, restricted assistant modes, optional API
-> providers and resumable progress are under development on `feat/enhance-codex-+`.
-> The broader Mem0/coding/browser production upgrade is **not complete**.
-> See [current release status](docs/RELEASE_REPORT.md) and
-> [requirement ledger](docs/evidence/upgrade-requirements.json). The preserved
-> hackathon baseline is commit `005deba` on `main`.
+Sandbox execution is disabled until explicitly configured; task code never runs in
+the API. Historical Vultr notes remain in `docs/VULTR_*.md`.
 
 
 An owner-controlled engineering assistant with persistent memory, three reusable

@@ -1,0 +1,19 @@
+# Browser Test Report
+
+## Baseline
+- Chromium 1248 installed for Playwright 1.64.1.
+- Baseline: 7 passed, 5 failed. Failures were stale status assertions and Axe accessible-name mismatches on voice controls.
+- Fixes: matching accessible names, unique `useId()` help IDs, draft preservation, conversation polling guard, error recovery, sandbox race guards, expired connection handling and updated assertions.
+
+## Current coverage
+- `frontend/e2e/accounts.spec.ts`: invitations, private accounts, sessions, password rotation, mobile/desktop Axe.
+- `frontend/e2e/workflows.spec.ts`: memory, connections, skills, approvals, schedules, delayed responses, conversation switching, settings, privacy and revoked inference.
+- `frontend/e2e/z-upgrade.spec.ts`: project scope, stale revisions, safe Markdown and memory index states.
+- `frontend/e2e/sandbox.spec.ts`: sandbox evidence, approval gating and export (offline UI mocks).
+- `frontend/e2e/documents.spec.ts`: upload, test-double Patram read, ACCEPT/REVIEW, human correction, audit trail, export, mobile reflow and Axe.
+
+## Final local run
+
+- **13 passed, 0 failed** in 2.4 minutes on Chromium 1248.
+- Includes the new Documents upload → verify → review → correct → export journey and Axe checks.
+- Evidence: `docs/evidence/browser-results.json`, screenshots under `docs/evidence/`, and `docs/evidence/test-results.json`.

@@ -1,0 +1,585 @@
+[
+  {
+    "id": "REQ-001",
+    "category": "authentication",
+    "description": "Owner can bootstrap, sign in, refresh and sign out with server-side sessions and CSRF.",
+    "source": "existing_product",
+    "priority": "P0",
+    "implementation_status": "implemented",
+    "verification_status": "browser_verified",
+    "files": [
+      "commander/auth.py",
+      "commander/api.py",
+      "frontend/src/main.tsx"
+    ],
+    "tests": [
+      "tests/test_accounts.py",
+      "frontend/e2e/accounts.spec.ts"
+    ],
+    "browser_evidence": [
+      "frontend/e2e/accounts.spec.ts"
+    ],
+    "backend_evidence": [
+      "tests/test_accounts.py"
+    ],
+    "environment": "local_postgres_chromium",
+    "commit_sha": "18206d6",
+    "remaining_issues": []
+  },
+  {
+    "id": "REQ-002",
+    "category": "projects",
+    "description": "Projects isolate conversations, runs, schedules and memory and reject stale revisions.",
+    "source": "existing_product",
+    "priority": "P0",
+    "implementation_status": "implemented",
+    "verification_status": "browser_verified",
+    "files": [
+      "commander/projects.py",
+      "frontend/src/ProjectSelector.tsx"
+    ],
+    "tests": [
+      "tests/test_projects_modes.py",
+      "frontend/e2e/z-upgrade.spec.ts"
+    ],
+    "browser_evidence": [
+      "frontend/e2e/z-upgrade.spec.ts"
+    ],
+    "backend_evidence": [
+      "tests/test_projects_modes.py"
+    ],
+    "environment": "local_postgres_chromium",
+    "commit_sha": "18206d6",
+    "remaining_issues": []
+  },
+  {
+    "id": "REQ-003",
+    "category": "assistant",
+    "description": "Conversations persist and background polling does not clear messages or cancel read-aloud.",
+    "source": "existing_product",
+    "priority": "P1",
+    "implementation_status": "implemented",
+    "verification_status": "browser_verified",
+    "files": [
+      "frontend/src/main.tsx",
+      "frontend/src/useRunEvents.ts"
+    ],
+    "tests": [
+      "frontend/e2e/workflows.spec.ts",
+      "tests/test_workflows.py"
+    ],
+    "browser_evidence": [
+      "frontend/e2e/workflows.spec.ts"
+    ],
+    "backend_evidence": [
+      "tests/test_workflows.py"
+    ],
+    "environment": "local_postgres_chromium",
+    "commit_sha": "18206d6",
+    "remaining_issues": [
+      "Live provider calls require current credentials."
+    ]
+  },
+  {
+    "id": "REQ-004",
+    "category": "memory",
+    "description": "Persistent memory CRUD, search, export, expiry, project scope and new-session recall work.",
+    "source": "existing_product",
+    "priority": "P0",
+    "implementation_status": "implemented",
+    "verification_status": "browser_verified",
+    "files": [
+      "commander/memory.py",
+      "frontend/src/main.tsx"
+    ],
+    "tests": [
+      "tests/test_auth_memory.py",
+      "frontend/e2e/workflows.spec.ts"
+    ],
+    "browser_evidence": [
+      "frontend/e2e/workflows.spec.ts"
+    ],
+    "backend_evidence": [
+      "tests/test_auth_memory.py"
+    ],
+    "environment": "local_postgres_chromium",
+    "commit_sha": "18206d6",
+    "remaining_issues": []
+  },
+  {
+    "id": "REQ-005",
+    "category": "approvals",
+    "description": "GitHub writes require exact approval, connection revision, single use and independent receipt confirmation.",
+    "source": "existing_product",
+    "priority": "P0",
+    "implementation_status": "implemented",
+    "verification_status": "integration_verified",
+    "files": [
+      "commander/broker.py",
+      "commander/runs.py"
+    ],
+    "tests": [
+      "tests/test_workflows.py",
+      "tests/test_hardening.py"
+    ],
+    "browser_evidence": [
+      "frontend/e2e/workflows.spec.ts"
+    ],
+    "backend_evidence": [
+      "tests/test_workflows.py",
+      "tests/test_hardening.py"
+    ],
+    "environment": "local_postgres_fixture_provider",
+    "commit_sha": "18206d6",
+    "remaining_issues": [
+      "Live GitHub write requires current authorized credentials."
+    ]
+  },
+  {
+    "id": "REQ-006",
+    "category": "schedules",
+    "description": "Schedules execute in the separate worker after browser closure and recover from restart.",
+    "source": "existing_product",
+    "priority": "P0",
+    "implementation_status": "implemented",
+    "verification_status": "browser_verified",
+    "files": [
+      "commander/schedules.py",
+      "commander/worker.py"
+    ],
+    "tests": [
+      "tests/test_workflows.py",
+      "frontend/e2e/workflows.spec.ts"
+    ],
+    "browser_evidence": [
+      "frontend/e2e/workflows.spec.ts"
+    ],
+    "backend_evidence": [
+      "tests/test_workflows.py"
+    ],
+    "environment": "local_postgres_worker",
+    "commit_sha": "18206d6",
+    "remaining_issues": []
+  },
+  {
+    "id": "REQ-007",
+    "category": "hardening",
+    "description": "Owner lock waits survive slow provider calls; migrations use a dedicated timeout.",
+    "source": "audit",
+    "priority": "P1",
+    "implementation_status": "implemented",
+    "verification_status": "integration_verified",
+    "files": [
+      "commander/connections.py",
+      "commander/db.py"
+    ],
+    "tests": [
+      "tests/test_hardening.py"
+    ],
+    "browser_evidence": [],
+    "backend_evidence": [
+      "tests/test_hardening.py"
+    ],
+    "environment": "local_postgres",
+    "commit_sha": "18206d6",
+    "remaining_issues": []
+  },
+  {
+    "id": "REQ-008",
+    "category": "hardening",
+    "description": "Evidence is bounded before model inference and large research output does not fail context limits.",
+    "source": "audit",
+    "priority": "P1",
+    "implementation_status": "implemented",
+    "verification_status": "integration_verified",
+    "files": [
+      "commander/engine.py"
+    ],
+    "tests": [
+      "tests/test_hardening.py"
+    ],
+    "browser_evidence": [],
+    "backend_evidence": [
+      "tests/test_hardening.py"
+    ],
+    "environment": "local_postgres",
+    "commit_sha": "18206d6",
+    "remaining_issues": []
+  },
+  {
+    "id": "REQ-009",
+    "category": "hardening",
+    "description": "Executing external writes remain reconcilable after cancel, disable or grant revocation.",
+    "source": "audit",
+    "priority": "P1",
+    "implementation_status": "implemented",
+    "verification_status": "integration_verified",
+    "files": [
+      "commander/runs.py",
+      "commander/accounts.py",
+      "commander/demo_grants.py"
+    ],
+    "tests": [
+      "tests/test_hardening.py"
+    ],
+    "browser_evidence": [],
+    "backend_evidence": [
+      "tests/test_hardening.py"
+    ],
+    "environment": "local_postgres",
+    "commit_sha": "18206d6",
+    "remaining_issues": []
+  },
+  {
+    "id": "REQ-010",
+    "category": "accessibility",
+    "description": "Voice controls have matching accessible names, unique IDs and preserve typed drafts.",
+    "source": "audit",
+    "priority": "P1",
+    "implementation_status": "implemented",
+    "verification_status": "browser_verified",
+    "files": [
+      "frontend/src/VoiceControls.tsx",
+      "frontend/src/main.tsx"
+    ],
+    "tests": [
+      "frontend/e2e/workflows.spec.ts"
+    ],
+    "browser_evidence": [
+      "frontend/e2e/workflows.spec.ts"
+    ],
+    "backend_evidence": [],
+    "environment": "local_chromium",
+    "commit_sha": "18206d6",
+    "remaining_issues": []
+  },
+  {
+    "id": "REQ-011",
+    "category": "dependencies",
+    "description": "No high/critical npm or known pip-audit vulnerabilities remain in locked dependencies.",
+    "source": "audit",
+    "priority": "P1",
+    "implementation_status": "implemented",
+    "verification_status": "integration_verified",
+    "files": [
+      "frontend/package-lock.json",
+      "uv.lock"
+    ],
+    "tests": [
+      "npm audit",
+      "pip-audit"
+    ],
+    "browser_evidence": [],
+    "backend_evidence": [
+      "/tmp/npm-audit-after.txt",
+      "/tmp/pip-audit-after2.txt"
+    ],
+    "environment": "local",
+    "commit_sha": "18206d6",
+    "remaining_issues": []
+  },
+  {
+    "id": "REQ-012",
+    "category": "document_intelligence",
+    "description": "Bounded PNG/JPEG/PDF upload validates magic bytes, MIME, size and page limits.",
+    "source": "bharatgen",
+    "priority": "P0",
+    "implementation_status": "implemented",
+    "verification_status": "integration_verified",
+    "files": [
+      "commander/document_intelligence/routes.py",
+      "commander/document_intelligence/service.py",
+      "commander/document_intelligence/preprocessing.py"
+    ],
+    "tests": [
+      "tests/test_document_intelligence.py"
+    ],
+    "browser_evidence": [
+      "frontend/e2e/documents.spec.ts"
+    ],
+    "backend_evidence": [
+      "tests/test_document_intelligence.py"
+    ],
+    "environment": "local_postgres_chromium",
+    "commit_sha": null,
+    "remaining_issues": []
+  },
+  {
+    "id": "REQ-013",
+    "category": "document_intelligence",
+    "description": "Real Patram 1.5 adapters (vLLM and Transformers runtime) preserve raw output and strict JSON parsing.",
+    "source": "bharatgen",
+    "priority": "P0",
+    "implementation_status": "implemented",
+    "verification_status": "unit_verified",
+    "files": [
+      "commander/document_intelligence/adapters/patram_http.py",
+      "patram_runtime/server.py"
+    ],
+    "tests": [
+      "tests/test_document_intelligence.py",
+      "tests/test_document_patram_live.py"
+    ],
+    "browser_evidence": [],
+    "backend_evidence": [
+      "tests/test_document_intelligence.py"
+    ],
+    "environment": "http_mock_only",
+    "commit_sha": null,
+    "remaining_issues": [
+      "Real GPU/Hugging Face inference not executed."
+    ]
+  },
+  {
+    "id": "REQ-014",
+    "category": "document_intelligence",
+    "description": "Deterministic verification and ACCEPT/REVIEW/ABSTAIN routing with explainable reasons and no confidence percentages.",
+    "source": "bharatgen",
+    "priority": "P0",
+    "implementation_status": "implemented",
+    "verification_status": "integration_verified",
+    "files": [
+      "commander/document_intelligence/normalization.py",
+      "commander/document_intelligence/arithmetic.py",
+      "commander/document_intelligence/verification.py",
+      "commander/document_intelligence/policy.py"
+    ],
+    "tests": [
+      "tests/test_document_intelligence.py"
+    ],
+    "browser_evidence": [
+      "frontend/e2e/documents.spec.ts"
+    ],
+    "backend_evidence": [
+      "tests/test_document_intelligence.py"
+    ],
+    "environment": "local_postgres_chromium",
+    "commit_sha": null,
+    "remaining_issues": []
+  },
+  {
+    "id": "REQ-015",
+    "category": "document_intelligence",
+    "description": "Human review records accept/correct/reject separately from automatic decisions and preserves audit history.",
+    "source": "bharatgen",
+    "priority": "P0",
+    "implementation_status": "implemented",
+    "verification_status": "browser_verified",
+    "files": [
+      "commander/document_intelligence/service.py",
+      "frontend/src/DocumentsPage.tsx"
+    ],
+    "tests": [
+      "tests/test_document_intelligence.py",
+      "frontend/e2e/documents.spec.ts"
+    ],
+    "browser_evidence": [
+      "frontend/e2e/documents.spec.ts"
+    ],
+    "backend_evidence": [
+      "tests/test_document_intelligence.py"
+    ],
+    "environment": "local_postgres_chromium",
+    "commit_sha": null,
+    "remaining_issues": []
+  },
+  {
+    "id": "REQ-016",
+    "category": "document_intelligence",
+    "description": "60-document synthetic Indian suite and reproducible A/B/C evaluation harness with metrics and raw outputs.",
+    "source": "bharatgen",
+    "priority": "P0",
+    "implementation_status": "implemented",
+    "verification_status": "integration_verified",
+    "files": [
+      "commander/document_intelligence/synthetic.py",
+      "commander/document_intelligence/evaluate.py"
+    ],
+    "tests": [
+      "tests/test_document_evaluation.py"
+    ],
+    "browser_evidence": [],
+    "backend_evidence": [
+      "tests/test_document_evaluation.py",
+      "hackathons/bharatgen/evaluation/fixture-run/"
+    ],
+    "environment": "test_double_only",
+    "commit_sha": null,
+    "remaining_issues": [
+      "Live Patram evaluation and CORD v2 evaluation not run."
+    ]
+  },
+  {
+    "id": "REQ-017",
+    "category": "document_intelligence",
+    "description": "Production refuses the document test double and never substitutes commercial OCR.",
+    "source": "bharatgen",
+    "priority": "P0",
+    "implementation_status": "implemented",
+    "verification_status": "unit_verified",
+    "files": [
+      "commander/document_intelligence/adapters/__init__.py",
+      "commander/settings.py"
+    ],
+    "tests": [
+      "tests/test_document_intelligence.py"
+    ],
+    "browser_evidence": [],
+    "backend_evidence": [
+      "tests/test_document_intelligence.py"
+    ],
+    "environment": "local",
+    "commit_sha": null,
+    "remaining_issues": []
+  },
+  {
+    "id": "REQ-018",
+    "category": "visionpsy",
+    "description": "VisionPsy Track 2 visual operator implementation and five-case evaluation.",
+    "source": "visionpsy",
+    "priority": "P1",
+    "implementation_status": "deferred",
+    "verification_status": "blocked",
+    "files": [
+      "hackathons/visionpsy/"
+    ],
+    "tests": [],
+    "browser_evidence": [],
+    "backend_evidence": [],
+    "environment": null,
+    "commit_sha": null,
+    "remaining_issues": [
+      "Official development window opens 11 January 2027."
+    ]
+  },
+  {
+    "id": "REQ-019",
+    "category": "deployment",
+    "description": "Render blueprint defines web, run worker, document worker and PostgreSQL with health checks and migrations.",
+    "source": "deployment",
+    "priority": "P1",
+    "implementation_status": "implemented",
+    "verification_status": "not_run",
+    "files": [
+      "render.yaml",
+      "Dockerfile",
+      "commander/healthcheck.py"
+    ],
+    "tests": [],
+    "browser_evidence": [],
+    "backend_evidence": [],
+    "environment": "render_not_available",
+    "commit_sha": null,
+    "remaining_issues": [
+      "No Render credentials or deployment authorization in environment."
+    ]
+  },
+  {
+    "id": "REQ-020",
+    "category": "deployment",
+    "description": "PostgreSQL-backed notes make web and worker durable without a shared disk.",
+    "source": "deployment",
+    "priority": "P1",
+    "implementation_status": "implemented",
+    "verification_status": "integration_verified",
+    "files": [
+      "commander/notes.py",
+      "commander/migrations/015_database_notes.sql"
+    ],
+    "tests": [
+      "tests/test_hardening.py"
+    ],
+    "browser_evidence": [],
+    "backend_evidence": [
+      "tests/test_hardening.py"
+    ],
+    "environment": "local_postgres",
+    "commit_sha": null,
+    "remaining_issues": []
+  },
+  {
+    "id": "REQ-021",
+    "category": "domain",
+    "description": "netzah.tech DNS state is inspected and existing MX/SPF/Zoho records are preserved in the cutover runbook.",
+    "source": "deployment",
+    "priority": "P1",
+    "implementation_status": "documented",
+    "verification_status": "blocked",
+    "files": [
+      "docs/deployment/DOMAIN_SETUP.md"
+    ],
+    "tests": [],
+    "browser_evidence": [],
+    "backend_evidence": [],
+    "environment": "dns_inspected_only",
+    "commit_sha": null,
+    "remaining_issues": [
+      "No Render/DNS credentials; no DNS changes made."
+    ]
+  },
+  {
+    "id": "REQ-022",
+    "category": "operations",
+    "description": "Run worker health endpoint and dynamic container port are available.",
+    "source": "deployment",
+    "priority": "P2",
+    "implementation_status": "implemented",
+    "verification_status": "integration_verified",
+    "files": [
+      "commander/api.py",
+      "Dockerfile",
+      "commander/healthcheck.py"
+    ],
+    "tests": [
+      "tests/test_hardening.py"
+    ],
+    "browser_evidence": [],
+    "backend_evidence": [
+      "tests/test_hardening.py"
+    ],
+    "environment": "local",
+    "commit_sha": null,
+    "remaining_issues": []
+  },
+  {
+    "id": "REQ-023",
+    "category": "security",
+    "description": "Document content is untrusted and cannot authorize tools or external writes.",
+    "source": "bharatgen",
+    "priority": "P0",
+    "implementation_status": "implemented",
+    "verification_status": "integration_verified",
+    "files": [
+      "commander/document_intelligence/pipeline.py",
+      "commander/document_intelligence/verification.py"
+    ],
+    "tests": [
+      "tests/test_document_intelligence.py"
+    ],
+    "browser_evidence": [],
+    "backend_evidence": [
+      "tests/test_document_intelligence.py"
+    ],
+    "environment": "local_postgres",
+    "commit_sha": null,
+    "remaining_issues": []
+  },
+  {
+    "id": "REQ-024",
+    "category": "production",
+    "description": "Production browser acceptance and live Patram/CORD results.",
+    "source": "release",
+    "priority": "P0",
+    "implementation_status": "blocked",
+    "verification_status": "blocked",
+    "files": [],
+    "tests": [],
+    "browser_evidence": [],
+    "backend_evidence": [],
+    "environment": null,
+    "commit_sha": null,
+    "remaining_issues": [
+      "Requires Render, GPU/Hugging Face access and live provider credentials."
+    ]
+  }
+]

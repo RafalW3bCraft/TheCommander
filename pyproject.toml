@@ -10,6 +10,9 @@ dependencies = [
     "argon2-cffi>=25.1,<26",
     "cryptography>=50,<51",
     "httpx>=0.28,<1",
+    "python-multipart>=0.0.20,<1",
+    "pillow>=11,<14",
+    "pypdfium2>=4.30,<6",
 ]
 [dependency-groups]
 dev = ["pytest>=8,<10", "pytest-cov>=6,<8", "ruff>=0.14,<1", "mypy>=1.18,<2", "pip-audit>=2.9,<3"]

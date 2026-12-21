@@ -14,6 +14,8 @@ from test_workflows import proposal
 from commander.connections import owner_lock
 from commander.db import Database
 from commander.db import json as db_json
+from commander.errors import DomainError
+from commander.notes import note_store
 from commander.runs import cancel
 from commander.schedules import dispatch_due
 from commander.settings import Settings
@@ -219,6 +221,22 @@ def test_owner_lock_waits_for_existing_session_lock(settings):
         hold.execute("SELECT pg_advisory_unlock(hashtextextended(%s, 719))", (str(owner),))
         thread.join(timeout=3)
     assert acquired == [True]
+
+
+def test_database_notes_are_durable_and_exclusive(settings):
+    configured = settings.model_copy(update={"database_notes": True})
+    db = Database(configured)
+    db.migrate()
+    owner = db.one(
+        "INSERT INTO owners(username,password_hash) VALUES ('db-notes-owner','x') RETURNING id"
+    )["id"]
+    store = note_store(db, configured, owner)
+    assert store.write("safe.md", "hello")["verified"] is True
+    with pytest.raises(DomainError):
+        store.write("safe.md", "overwrite")
+    assert store.read("safe.md") == "hello"
+    assert store.list()[0]["name"] == "safe.md"
+    assert store.check() is True
 
 
 def _acquire_lock(db, owner, acquired):

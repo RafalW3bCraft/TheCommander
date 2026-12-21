@@ -1,0 +1,55 @@
+# Patram 1.5 GPU runtime
+
+This separate service is the only component that loads the official
+`bharatgenai/Patram1.5-7B` model. The main TheCommander API and worker never load
+Torch or the 7B weights.
+
+## Requirements
+
+- An authorized NVIDIA GPU host with roughly 20 GB+ VRAM for BF16. Measure the
+  actual footprint on your device before relying on a smaller card.
+- Accepted Hugging Face access to `bharatgenai/Patram1.5-7B` (Apache-2.0, gated).
+- An exact pinned `PATRAM_MODEL_REVISION` (the model API currently reports
+  `02bef1fe7f87ee19288aacca852a7314567e3d96`; re-check before deployment).
+- A private network path from the TheCommander document worker to this service.
+  Do not expose this runtime publicly.
+
+## Run locally on the GPU host
+
+```sh
+cd patram_runtime
+export HF_TOKEN=...                     # never commit this value
+export PATRAM_MODEL_REVISION=...        # exact commit SHA
+export PATRAM_LOCAL_FILES_ONLY=0        # set 1 after pre-downloading
+uv sync
+uv run uvicorn server:app --host 127.0.0.1 --port 8009
+```
+
+Configure the application with:
+
+```sh
+DOCUMENT_INTELLIGENCE_ENABLED=true
+DOCUMENT_ADAPTER=patram_transformers
+PATRAM_BASE_URL=http://127.0.0.1:8009
+PATRAM_MODEL=bharatgenai/Patram1.5-7B
+PATRAM_MODEL_REVISION=<exact SHA>
+```
+
+The `/read` endpoint accepts one bounded base64 image and one versioned prompt.
+The runtime is a thin model wrapper; all extraction, verification, decision
+routing, persistence and human review live in `commander/document_intelligence`.
+
+## vLLM option
+
+The official model repository includes vLLM launch instructions. When using an
+authorized vLLM server, set `DOCUMENT_ADAPTER=patram_vllm` and
+`PATRAM_BASE_URL=http://127.0.0.1:<port>/v1`. The application sends an
+OpenAI-compatible image-before-text chat message and records the pinned model
+revision separately.
+
+## Verification status
+
+Real GPU inference has **not** been executed in the offline development
+environment. Do not describe test-double output as Patram accuracy. Run
+`tests/test_document_patram_live.py` with `RUN_PATRAM_GPU=1` on the authorized
+GPU host and save its evidence before claiming live verification.

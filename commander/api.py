@@ -116,15 +116,18 @@ def create_app(settings=None, transport=None):
             return JSONResponse(
                 {"error": {"code": "origin", "message": "Origin not allowed"}}, status_code=403
             )
-        body = bytearray()
-        async for chunk in request.stream():
-            body.extend(chunk)
-            if len(body) > 65536:
-                return JSONResponse(
-                    {"error": {"code": "too_large", "message": "Request too large"}},
-                    status_code=413,
-                )
-        request._body = bytes(body)
+        # The document upload route enforces its own bounded multipart size and
+        # streams directly to FastAPI; all other JSON requests retain the 64 KiB cap.
+        if not (request.method == "POST" and request.url.path == "/api/documents"):
+            body = bytearray()
+            async for chunk in request.stream():
+                body.extend(chunk)
+                if len(body) > 65536:
+                    return JSONResponse(
+                        {"error": {"code": "too_large", "message": "Request too large"}},
+                        status_code=413,
+                    )
+            request._body = bytes(body)
         response = await call_next(request)
         response.headers.update(
             {
@@ -289,6 +292,9 @@ def create_app(settings=None, transport=None):
     from commander.sandbox.service import install as install_sandbox
 
     install_sandbox(app, db, settings, principal)
+    from commander.document_intelligence.routes import install as install_documents
+
+    install_documents(app, db, settings, principal)
     dist = Path(__file__).parent.parent / "frontend" / "dist"
     if dist.exists():
         app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")

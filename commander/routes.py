@@ -34,8 +34,8 @@ from commander.contracts import (
     WorkerView,
 )
 from commander.errors import DomainError
+from commander.notes import note_store
 from commander.skills import DEFINITIONS
-from commander.workspace import Workspace
 
 
 def install_routes(app, db, settings, principal, transport):
@@ -275,7 +275,7 @@ def install_routes(app, db, settings, principal, transport):
     @app.get("/api/notes", response_model=list[NoteListView])
     def notes(owner=Depends(principal)):
         connections.get(owner, "workspace")
-        return Workspace(settings.workspace_root, owner).list()
+        return note_store(db, settings, owner).list()
 
     @app.get("/api/notes/{name}", response_model=NoteContentView)
     def read_note(
@@ -283,14 +283,14 @@ def install_routes(app, db, settings, principal, transport):
         owner=Depends(principal),
     ):
         connections.get(owner, "workspace")
-        return {"name": name, "content": Workspace(settings.workspace_root, owner).read(name)}
+        return {"name": name, "content": note_store(db, settings, owner).read(name)}
 
     @app.post("/api/notes", response_model=NoteReceiptView)
     def create_note(data: Note, owner=Depends(principal)):
         row = connections.get(owner, "workspace")
         if not row["config"].get("enabled"):
             raise DomainError("Workspace disabled", 403)
-        return Workspace(settings.workspace_root, owner).write(data.name, data.content)
+        return note_store(db, settings, owner).write(data.name, data.content)
 
     @app.get("/api/budgets", response_model=BudgetView)
     def budgets(owner=Depends(principal)):

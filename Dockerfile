@@ -17,4 +17,4 @@ RUN mkdir -p /data/notes && chown -R commander:commander /data /app
 USER commander
 ENV PATH="/app/.venv/bin:$PATH" WORKSPACE_ROOT=/data/notes
 EXPOSE 8000
-CMD ["uvicorn", "commander.api:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+CMD ["sh", "-c", "exec uvicorn commander.api:create_app --factory --host 0.0.0.0 --port \"${PORT:-8000}\" --no-access-log"]

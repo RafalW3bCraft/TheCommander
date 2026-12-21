@@ -1,0 +1,133 @@
+[
+  {
+    "id": "FEAT-001",
+    "name": "Authentication and private accounts",
+    "status": "BROWSER_VERIFIED",
+    "evidence": [
+      "frontend/e2e/accounts.spec.ts",
+      "tests/test_accounts.py"
+    ]
+  },
+  {
+    "id": "FEAT-002",
+    "name": "Assistant conversations and streaming progress",
+    "status": "BROWSER_VERIFIED",
+    "evidence": [
+      "frontend/e2e/workflows.spec.ts",
+      "tests/test_events.py"
+    ]
+  },
+  {
+    "id": "FEAT-003",
+    "name": "Persistent memory",
+    "status": "BROWSER_VERIFIED",
+    "evidence": [
+      "frontend/e2e/workflows.spec.ts",
+      "tests/test_auth_memory.py"
+    ]
+  },
+  {
+    "id": "FEAT-004",
+    "name": "Projects and isolation",
+    "status": "BROWSER_VERIFIED",
+    "evidence": [
+      "frontend/e2e/z-upgrade.spec.ts",
+      "tests/test_projects_modes.py"
+    ]
+  },
+  {
+    "id": "FEAT-005",
+    "name": "Skills, research and exact GitHub approval",
+    "status": "BROWSER_VERIFIED",
+    "evidence": [
+      "frontend/e2e/workflows.spec.ts",
+      "tests/test_workflows.py"
+    ]
+  },
+  {
+    "id": "FEAT-006",
+    "name": "Schedules and background worker",
+    "status": "BROWSER_VERIFIED",
+    "evidence": [
+      "frontend/e2e/workflows.spec.ts",
+      "tests/test_workflows.py"
+    ]
+  },
+  {
+    "id": "FEAT-007",
+    "name": "Sandbox workspace",
+    "status": "INTEGRATION_VERIFIED",
+    "evidence": [
+      "tests/test_sandbox_*.py",
+      "frontend/e2e/sandbox.spec.ts"
+    ]
+  },
+  {
+    "id": "FEAT-008",
+    "name": "Settings and provider connections",
+    "status": "BROWSER_VERIFIED",
+    "evidence": [
+      "frontend/e2e/workflows.spec.ts",
+      "tests/test_provider_adapters.py"
+    ]
+  },
+  {
+    "id": "FEAT-009",
+    "name": "Document upload and worker pipeline",
+    "status": "BROWSER_VERIFIED",
+    "evidence": [
+      "frontend/e2e/documents.spec.ts",
+      "tests/test_document_intelligence.py"
+    ]
+  },
+  {
+    "id": "FEAT-010",
+    "name": "Document verification and three-state decision",
+    "status": "INTEGRATION_VERIFIED",
+    "evidence": [
+      "tests/test_document_intelligence.py"
+    ]
+  },
+  {
+    "id": "FEAT-011",
+    "name": "Document human review and audit trail",
+    "status": "BROWSER_VERIFIED",
+    "evidence": [
+      "frontend/e2e/documents.spec.ts"
+    ]
+  },
+  {
+    "id": "FEAT-012",
+    "name": "Document evaluation harness",
+    "status": "INTEGRATION_VERIFIED",
+    "evidence": [
+      "tests/test_document_evaluation.py",
+      "hackathons/bharatgen/evaluation/fixture-run/"
+    ]
+  },
+  {
+    "id": "FEAT-013",
+    "name": "Real Patram 1.5 inference",
+    "status": "BLOCKED",
+    "evidence": [
+      "tests/test_document_patram_live.py"
+    ]
+  },
+  {
+    "id": "FEAT-014",
+    "name": "VisionPsy visual operator",
+    "status": "BLOCKED",
+    "evidence": [
+      "hackathons/visionpsy/"
+    ]
+  },
+  {
+    "id": "FEAT-015",
+    "name": "Render deployment",
+    "status": "BLOCKED",
+    "evidence": [
+      "render.yaml",
+      "docs/deployment/RENDER_SETUP.md"
+    ]
+  }
+]

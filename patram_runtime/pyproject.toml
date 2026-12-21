@@ -1,0 +1,15 @@
+[project]
+name = "thecommander-patram-runtime"
+version = "0.1.0"
+description = "Private GPU runtime for BharatGen Patram 1.5 document reading"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.30,<1",
+    "pydantic>=2.8,<3",
+    "pillow>=10,<14",
+    "torch>=2.4,<3",
+    "transformers>=4.48,<6",
+    "accelerate>=1,<2",
+    "huggingface-hub>=0.27,<2",
+]

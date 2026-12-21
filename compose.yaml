@@ -52,6 +52,10 @@ services:
     <<: *app
     command: [python, -m, commander.worker]
     stop_grace_period: 4m
+  document-worker:
+    <<: *app
+    command: [python, -m, commander.document_intelligence.worker]
+    stop_grace_period: 4m
 volumes:
   database:
   notes:

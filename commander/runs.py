@@ -149,7 +149,7 @@ def cancel(db, owner, run_id):
 def reconcile_notes(db, settings, owner, run_id):
     import hashlib
 
-    from commander.workspace import Workspace
+    from commander.notes import note_store
 
     with owner_lock(db, owner):
         run = owned_run(db, owner, run_id)
@@ -168,7 +168,7 @@ def reconcile_notes(db, settings, owner, run_id):
         for item in intents:
             intent = item["payload"]
             try:
-                content = Workspace(settings.workspace_root, owner).read(intent["name"])
+                content = note_store(db, settings, owner).read(intent["name"])
             except DomainError:
                 raise DomainError(
                     "The intended note is missing; run remains uncertain. No write retried.", 409

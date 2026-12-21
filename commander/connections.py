@@ -272,9 +272,9 @@ class Connections:
                     secret, "NVIDIA developer documentation", row["config"].get("domains", [])
                 )
             else:
-                from commander.workspace import Workspace
+                from commander.notes import note_store
 
-                Workspace(self.settings.workspace_root, owner).check()
+                note_store(self.db, self.settings, owner).check()
         except DomainError as exc:
             status, detail = exc.code, exc.message
         self.db.one(

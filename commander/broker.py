@@ -14,9 +14,9 @@ from commander.connections import Connections, owner_lock
 from commander.contracts import Empty, Issue, Note, Search
 from commander.db import json
 from commander.errors import DomainError
+from commander.notes import note_store
 from commander.runs import event, owned_run
 from commander.skills import definition
-from commander.workspace import Workspace
 
 SCHEMAS: dict[str, type[BaseModel]] = {
     "github_read": Empty,
@@ -110,7 +110,7 @@ class Broker:
                         "sha256": hashlib.sha256(data.content.encode()).hexdigest(),
                     },
                 )
-                receipt = Workspace(self.settings.workspace_root, run["owner_id"]).write(
+                receipt = note_store(self.db, self.settings, run["owner_id"]).write(
                     data.name, data.content
                 )
                 event(self.db, run["id"], "note_receipt", receipt)

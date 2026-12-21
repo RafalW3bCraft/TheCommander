@@ -1,0 +1,90 @@
+{
+  "environment": {
+    "date": "2026-12-21",
+    "python": "3.13.5",
+    "node": "22.24.0",
+    "postgres": "17 (isolated Docker container 127.0.0.1:55432)",
+    "browser": "Chromium 1248 (Playwright 1.64.1)"
+  },
+  "baseline": {
+    "commit": "66dad75e2d1d258945b6f6754cc14d4bd79ddddf",
+    "backend": {
+      "passed": 217,
+      "skipped": 6,
+      "coverage_percent": 88.45,
+      "duration_seconds": 689.62
+    },
+    "frontend_build": "passed",
+    "playwright": {
+      "passed": 7,
+      "failed": 5,
+      "note": "stale status assertions and Axe accessible-name mismatches"
+    },
+    "npm_audit": {
+      "critical": 2,
+      "moderate": 8,
+      "total": 10
+    }
+  },
+  "final_local": {
+    "backend": {
+      "passed": 241,
+      "skipped": 7,
+      "coverage_percent": 86.5,
+      "duration_seconds": 642.89
+    },
+    "skipped_detail": [
+      "sandbox Docker/real-runtime tests gated",
+      "real Patram GPU live test gated"
+    ],
+    "frontend_format": "passed",
+    "frontend_lint": "passed",
+    "frontend_build": "passed",
+    "frontend_bundle": {
+      "js_kb": 314.8,
+      "js_gzip_kb": 96.54,
+      "css_kb": 11.39,
+      "css_gzip_kb": 3.19
+    },
+    "playwright": {
+      "passed": 13,
+      "failed": 0,
+      "duration_seconds": 144.0,
+      "browsers": [
+        "chromium"
+      ]
+    },
+    "ruff": "passed",
+    "ruff_format": "passed",
+    "mypy": "passed (57 source files)",
+    "secret_scan": "passed",
+    "npm_audit": {
+      "vulnerabilities": 0
+    },
+    "pip_audit": {
+      "vulnerabilities": 0
+    },
+    "document_intelligence_tests": {
+      "passed": 11,
+      "note": "test-double/HTTP-mock; real GPU test skipped"
+    },
+    "document_evaluation_tests": {
+      "passed": 3
+    },
+    "document_fixture_evaluation": {
+      "cases": 60,
+      "adapter_kind": "test_double",
+      "not_model_accuracy": true
+    }
+  },
+  "not_run_or_blocked": [
+    "Real Patram 1.5 GPU inference",
+    "Live CORD v2 evaluation",
+    "Render deployment",
+    "netzah.tech DNS cutover",
+    "Live Nebius/Tavily/GitHub provider acceptance",
+    "VisionPsy implementation (opens 2027-01-11)",
+    "Firefox/WebKit cross-browser runs",
+    "Real gVisor sandbox execution"
+  ]
+}
