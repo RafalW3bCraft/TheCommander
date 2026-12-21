@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { createElement, type ReactNode } from "react";
 
 // Deliberately small Markdown subset. Unrecognized syntax stays literal text.
 // React escapes every text node: no HTML, image loading, or HTML injection sink.
@@ -47,16 +47,28 @@ function inline(text: string): ReactNode[] {
   return parts;
 }
 
+const HEADING_TAGS = ["h2", "h3", "h4", "h5", "h6"] as const;
+
+function splitTableRow(line: string): string[] {
+  return line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split("|")
+    .map((cell) => cell.trim());
+}
+
 export function SafeMarkdown({
   text,
   className = "",
   headingLevel = 3,
+  headingBase,
 }: {
   text: string;
   className?: string;
   headingLevel?: 3 | 4;
+  headingBase?: 2 | 3 | 4;
 }) {
-  const Heading = headingLevel === 4 ? "h4" : "h3";
   const lines = text.replaceAll("\r\n", "\n").split("\n");
   const blocks: ReactNode[] = [];
   for (let i = 0; i < lines.length;) {
@@ -66,6 +78,7 @@ export function SafeMarkdown({
       continue;
     }
     const key = i;
+    const headingMatch = line.match(/^(#{1,6}) /);
     if (/^```/.test(line)) {
       const code: string[] = [];
       i++;
@@ -77,12 +90,58 @@ export function SafeMarkdown({
           <code>{code.join("\n")}</code>
         </pre>,
       );
-    } else if (/^#{1,6} /.test(line)) {
+    } else if (headingMatch) {
       // Result headings are subordinate to the surrounding run/conversation.
+      // Policy pages opt into a real hierarchy via headingBase.
+      const level = headingBase
+        ? Math.min(6, headingBase + headingMatch[1].length - 1)
+        : headingLevel;
+      const tag = headingBase
+        ? HEADING_TAGS[level - 2]
+        : level === 4
+          ? "h4"
+          : "h3";
       blocks.push(
-        <Heading key={key}>{inline(line.replace(/^#{1,6} /, ""))}</Heading>,
+        createElement(tag, { key }, inline(line.replace(/^#{1,6} /, ""))),
       );
       i++;
+    } else if (
+      line.trim().startsWith("|") &&
+      i + 1 < lines.length &&
+      /^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(lines[i + 1]) &&
+      lines[i + 1].includes("-")
+    ) {
+      const headers = splitTableRow(line);
+      i += 2;
+      const rows: string[][] = [];
+      while (i < lines.length && lines[i].trim().startsWith("|")) {
+        rows.push(splitTableRow(lines[i]));
+        i++;
+      }
+      blocks.push(
+        <div className="markdown-table-wrap" key={key}>
+          <table>
+            <thead>
+              <tr>
+                {headers.map((cell, index) => (
+                  <th key={index} scope="col">
+                    {inline(cell)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, rowIndex) => (
+                <tr key={rowIndex}>
+                  {row.map((cell, cellIndex) => (
+                    <td key={cellIndex}>{inline(cell)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>,
+      );
     } else if (/^[-*] /.test(line) || /^\d+\. /.test(line)) {
       const ordered = /^\d+\. /.test(line);
       const pattern = ordered ? /^\d+\. / : /^[-*] /;
@@ -100,7 +159,7 @@ export function SafeMarkdown({
       while (
         i < lines.length &&
         lines[i].trim() &&
-        !/^(?:```|#{1,6} |[-*] |\d+\. )/.test(lines[i])
+        !/^(?:```|#{1,6} |[-*] |\d+\. |\|)/.test(lines[i])
       )
         paragraph.push(lines[i++]);
       blocks.push(<p key={key}>{inline(paragraph.join("\n"))}</p>);

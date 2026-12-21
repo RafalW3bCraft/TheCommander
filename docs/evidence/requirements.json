@@ -581,5 +581,55 @@
     "remaining_issues": [
       "Requires Render, GPU/Hugging Face access and live provider credentials."
     ]
+  },
+  {
+    "id": "REQ-025",
+    "category": "policy_and_attribution",
+    "description": "Policies are readable before and after sign-in and the app displays RafalW3bCraft copyright and builder attribution.",
+    "source": "owner_request",
+    "priority": "P1",
+    "implementation_status": "implemented",
+    "verification_status": "browser_verified",
+    "files": [
+      "frontend/src/PoliciesPage.tsx",
+      "frontend/src/policies.generated.ts",
+      "frontend/scripts/generate-policies.mjs",
+      "frontend/src/main.tsx",
+      "frontend/index.html",
+      "docs/policies/"
+    ],
+    "tests": [
+      "frontend/e2e/policies.spec.ts"
+    ],
+    "browser_evidence": [
+      "frontend/e2e/policies.spec.ts"
+    ],
+    "backend_evidence": [],
+    "environment": "local_chromium",
+    "commit_sha": null,
+    "remaining_issues": [
+      "Operator identity and legal review before commercial launch"
+    ]
+  },
+  {
+    "id": "REQ-026",
+    "category": "business_analysis",
+    "description": "Competitive analysis and business readiness assessment cite official sources and state honest launch blockers.",
+    "source": "owner_request",
+    "priority": "P2",
+    "implementation_status": "implemented",
+    "verification_status": "documented",
+    "files": [
+      "docs/business/COMPETITIVE_ANALYSIS.md",
+      "docs/business/BUSINESS_READINESS.md"
+    ],
+    "tests": [],
+    "browser_evidence": [],
+    "backend_evidence": [],
+    "environment": "web_research_2026-12-21",
+    "commit_sha": null,
+    "remaining_issues": [
+      "Validate target segment and pricing with real users"
+    ]
   }
 ]

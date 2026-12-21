@@ -11,11 +11,12 @@
 - `frontend/e2e/z-upgrade.spec.ts`: project scope, stale revisions, safe Markdown and memory index states.
 - `frontend/e2e/sandbox.spec.ts`: sandbox evidence, approval gating and export (offline UI mocks).
 - `frontend/e2e/documents.spec.ts`: upload, test-double Patram read, ACCEPT/REVIEW, human correction, audit trail, export, mobile reflow and Axe.
+- `frontend/e2e/policies.spec.ts`: policy access before and after sign-in, policy navigation, markdown table rendering, attribution, mobile reflow and Axe.
 
 ## Final local run
 
-- **13 passed, 0 failed** in 2.0 minutes on Chromium 1248.
-- **13 passed, 0 failed** in 2.6 minutes on Firefox 157 (Playwright 1.64.1).
+- **14 passed, 0 failed** in 2.1 minutes on Chromium 1248.
+- **14 passed, 0 failed** in 2.8 minutes on Firefox 157 (Playwright 1.64.1).
 - WebKit launch is blocked by missing host libraries (`libicu74`, `libjpeg-turbo8`); see `docs/evidence/webkit-blocker.txt`.
 - Includes the new Documents upload → verify → review → correct → export journey and Axe checks.
 - Evidence: `docs/evidence/browser-results.json`, screenshots under `docs/evidence/`, and `docs/evidence/test-results.json`.

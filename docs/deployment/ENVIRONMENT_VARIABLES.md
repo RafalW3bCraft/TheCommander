@@ -21,6 +21,7 @@
 | `DOCUMENT_MAX_PAGES` | No | Default 5 |
 | `DOCUMENT_MAX_IMAGE_PIXELS` | No | Default 25,000,000 |
 | `DOCUMENT_PROCESSING_TIMEOUT_SECONDS` | No | Default 180 |
+| `API_RATE_LIMIT_PER_MINUTE` | No | Per-owner API limit; default 300, e2e server uses 5000 |
 | `NEBIUS_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `VULTR_API_KEY`, `GITHUB_TOKEN`, `TAVILY_API_KEY` | Optional | Imported into encrypted connections via Settings |
 | `MEMORY_INDEX_URL`, `MEMORY_INDEX_TOKEN` | Optional | Private Mem0/pgvector index service |
 

@@ -29,3 +29,10 @@
 
 ## Final test evidence
 Final backend/browser counts are in `docs/evidence/test-results.json` and `docs/testing/BROWSER_TEST_REPORT.md` after the final run.
+
+## Policies, business and attribution
+- Policy suite: `docs/policies/` (13 documents, rendered in-app from `frontend/src/policies.generated.ts`).
+- Browser test: `frontend/e2e/policies.spec.ts` (pre-login and authenticated navigation, table rendering, mobile reflow, Axe).
+- Competitive analysis: `docs/business/COMPETITIVE_ANALYSIS.md`.
+- Business readiness: `docs/business/BUSINESS_READINESS.md`.
+- Model/dataset license metadata verified via Hugging Face API on 2026-12-21.

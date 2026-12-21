@@ -25,3 +25,12 @@ The supplied deployment profile is an upstream Docker seccomp policy with Chromi
 user namespace permissions, locally adapted to return ENOSYS for denied clone3
 and permit Chromium chroot inside its user namespace without granting the outer
 container CAP_SYS_CHROOT. See deploy/sandbox/LICENSE.playwright for the license.
+
+Model and dataset licenses
+Patram 1.5 7B (https://huggingface.co/bharatgenai/Patram1.5-7B) is Apache-2.0,
+gated on Hugging Face, revision 02bef1fe7f87ee19288aacca852a7314567e3d96 at review time.
+VisionPsy2-850M (https://huggingface.co/qvac/VisionPsy2-850M) is Apache-2.0,
+revision f394118eec4441c9a3f3e282402778f550ca8241 at review time.
+CORD v2 (https://huggingface.co/datasets/naver-clova-ix/cord-v2) is CC-BY-4.0,
+revision 7f0115a4b758a71d6473b8d085751692da2fef98 at review time; it is not
+redistributed in this repository. Model weights are not redistributed here.

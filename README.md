@@ -123,6 +123,22 @@ project on port 8002 and removes only that disposable project's volumes. The
 backup drill requires permission to create temporary test databases. Live checks
 use fictional tasks and perform no GitHub writes.
 
+## Policies, legal and business readiness
+
+In-app **Policies** (available before and after sign-in) renders the policy suite
+from `docs/policies/`, and the interface shows
+`Copyright © 2024–2026 RafalW3bCraft · Built by RafalW3bCraft`.
+The policy documents are operational drafts pending operator and legal review.
+
+- [Policy suite](docs/policies/README.md)
+- [Competitive and market analysis](docs/business/COMPETITIVE_ANALYSIS.md)
+- [Business readiness assessment](docs/business/BUSINESS_READINESS.md)
+
+**Business status:** not yet ready for public or commercial launch. Local
+verification is complete; production deployment, live Patram inference, legal
+review and owner approvals remain open. See
+[docs/business/BUSINESS_READINESS.md](docs/business/BUSINESS_READINESS.md).
+
 ## Privacy and operating limits
 
 PostgreSQL and notes are owner-controlled. Selected memory/context is sent to

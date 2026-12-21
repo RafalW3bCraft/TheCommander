@@ -804,3 +804,104 @@ button:disabled {
   color: var(--danger);
   background: var(--danger-bg);
 }
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.login .app-footer {
+  max-width: 550px;
+  margin: 2rem auto 0;
+}
+.policies-page .policy-status {
+  font-size: 0.85rem;
+}
+.policies-layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.policies-page .policy-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  position: static;
+  height: auto;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.policy-link {
+  text-align: left;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid transparent;
+  padding: 0.5rem 0.65rem;
+  font-weight: 500;
+}
+.policy-link:hover {
+  background: var(--surface-alt);
+  filter: none;
+}
+.policy-link.active {
+  border-color: var(--border-strong);
+  background: var(--surface-alt);
+  font-weight: 700;
+}
+.policy-document {
+  border-top: 0;
+  padding-top: 0;
+  min-width: 0;
+}
+.policy-document .markdown h2 {
+  margin-top: 0;
+}
+.policy-document .markdown h3,
+.policy-document .markdown h4 {
+  margin-top: 1.25rem;
+}
+.policy-updated {
+  font-size: 0.8rem;
+}
+.markdown-table-wrap {
+  overflow-x: auto;
+  margin: 0 0 1rem;
+}
+.markdown-table-wrap table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.88rem;
+}
+.markdown-table-wrap th,
+.markdown-table-wrap td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.markdown-table-wrap th {
+  color: var(--muted);
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .policies-layout {
+    grid-template-columns: 1fr;
+  }
+  .policies-page .policy-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .policy-link {
+    padding: 0.4rem 0.55rem;
+    font-size: 0.82rem;
+  }
+}

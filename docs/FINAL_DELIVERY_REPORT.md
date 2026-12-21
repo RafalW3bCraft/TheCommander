@@ -13,6 +13,7 @@
 - Integration branch `integration/thecommander-next` fast-forwarded to the verified feature history (`dbce51a`).
 - `main` and `release/production` were not promoted.
 - Major additions: `commander/document_intelligence/`, migrations `014`/`015`, `patram_runtime/`, `frontend/src/DocumentsPage.tsx`, `render.yaml`, audit/testing/deployment docs, BharatGen and VisionPsy packages.
+- Policy and business additions: in-app `PoliciesPage` with pre-login access, 13 policy drafts in `docs/policies/`, visible `Copyright © 2024–2026 RafalW3bCraft · Built by RafalW3bCraft` attribution, `docs/business/COMPETITIVE_ANALYSIS.md` and `docs/business/BUSINESS_READINESS.md`.
 
 ## C. Feature verification
 | Feature | Implementation | Backend test | Browser test | Live integration | Production | Evidence |
@@ -27,11 +28,12 @@
 | Patram real inference | Yes (adapter/runtime) | HTTP mock | N/A | Blocked GPU/HF | Not run | `patram_runtime/`, gated live test |
 | Evaluation harness | Yes | Yes | N/A | Test double only | Not run | `test_document_evaluation.py`, fixture run |
 | VisionPsy | Deferred | N/A | N/A | Blocked timing | Not run | `hackathons/visionpsy/` |
+| Policies + attribution | Yes | N/A | Chromium + Firefox | Local bundle | Not run | `policies.spec.ts`, `docs/policies/` |
 
 ## D. Testing results
-- Backend local: **241 passed, 7 skipped, 86.50% coverage** (642.89 s).
-- Browser local: **Chromium 13/13 passed**; **Firefox 13/13 passed**; WebKit launch blocked by missing host libraries.
-- GitHub Actions `verify`: passed on `integration/thecommander-next` and `feature/patram-document-intelligence` (latest runs 50765234533 / 50765243292; final docs/test runs confirmed green).
+- Backend local: **243 passed, 7 skipped, 87.07% coverage** (599.44 s).
+- Browser local: **Chromium 14/14 passed**; **Firefox 14/14 passed**; WebKit launch blocked by missing host libraries.
+- GitHub Actions `verify`: passed on `integration/thecommander-next` and `feature/patram-document-intelligence` (runs 50766741696 / 50766748999 at `7f6354f`; policy/attribution commit CI pending).
 - Docker smoke: production image build, `$PORT`, health endpoints, run worker, document worker, upload and PostgreSQL notes passed.
 - Ruff, Ruff format, mypy, secret scan: passed.
 - `npm audit`: 0 vulnerabilities; `pip-audit` (main and memory service): no known vulnerabilities (Torch skipped because the local CPU build is not on PyPI).

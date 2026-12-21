@@ -1,5 +1,6 @@
 import { SandboxPage } from "./SandboxPage";
 import { DocumentsPage } from "./DocumentsPage";
+import { Attribution, PoliciesPage } from "./PoliciesPage";
 import { AccountPage, type Account } from "./AccountPage";
 import { MemorySearch } from "./MemorySearch";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -76,11 +77,13 @@ function App() {
   const [page, setPage] = useState("Assistant");
   const [bootstrap, setBootstrap] = useState(false);
   const [register, setRegister] = useState(false);
+  const [legal, setLegal] = useState(false);
   const content = useRef<HTMLElement>(null);
   const signOut = useCallback(() => {
     setCSRF("");
     setUser(null);
     setAccount(null);
+    setLegal(false);
     setPage("Assistant");
   }, []);
   useEffect(() => {
@@ -152,6 +155,16 @@ function App() {
     return (
       <main>
         <p role="status">Loading TheCommander…</p>
+      </main>
+    );
+  if (!user && legal)
+    return (
+      <main className="login policies-login">
+        <button className="quiet" onClick={() => setLegal(false)}>
+          Back to sign in
+        </button>
+        <PoliciesPage standalone />
+        <Attribution />
       </main>
     );
   if (!user)
@@ -278,6 +291,10 @@ function App() {
             {register ? "Back to sign in" : "Register with invitation"}
           </button>
         )}
+        <button className="quiet" onClick={() => setLegal(true)}>
+          Policies &amp; legal
+        </button>
+        <Attribution />
       </main>
     );
   return (
@@ -305,6 +322,7 @@ function App() {
             "Settings",
             "Activity",
             "Account",
+            "Policies",
           ].map((p) => (
             <button
               key={p}
@@ -369,9 +387,12 @@ function App() {
             }
             openMemory={() => setPage("Memory")}
           />
+        ) : page === "Policies" ? (
+          <PoliciesPage />
         ) : (
           <Activity />
         )}
+        <Attribution />
       </main>
     </div>
   );
