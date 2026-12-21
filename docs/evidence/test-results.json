@@ -92,11 +92,12 @@
     "api_rate_limit_e2e_fix": "Configurable API rate limit; production default remains 300/min, disposable e2e server uses 5000/min.",
     "github_actions": {
       "workflow": "Verify release",
-      "integration_run": "50773211306",
-      "feature_run": "50773219218",
+      "verified_code_commit": "4a9b48e575b99298390f951f9155dc0c74450289",
+      "integration_run": "50776037875",
+      "feature_run": "50776045267",
       "conclusion": "success",
-      "commit": "a7010b9896697c184d56163815063e0b900a255c",
-      "url": "https://github.com/RafalW3bCraft/TheCommander/actions/runs/50773211306"
+      "url": "https://github.com/RafalW3bCraft/TheCommander/actions/runs/50776037875",
+      "note": "Subsequent commits are documentation/metadata only."
     },
     "docker_smoke": {
       "image_build": "success",

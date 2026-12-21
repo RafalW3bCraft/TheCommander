@@ -2,8 +2,8 @@
 
 ## Current state
 - Repository: `/home/watcher/Desktop/TheCommander`
-- Working branch: `integration/thecommander-next` at `a7010b9` (pushed; GitHub Actions `verify` passed, run `50773211306`)
-- Feature branch: `feature/patram-document-intelligence` at `a7010b9` (fast-forwarded, pushed; CI run `50773219218` passed)
+- Working branch: `integration/thecommander-next` (latest; verified code commit `4a9b48e`; GitHub Actions `verify` passed, run `50776037875`)
+- Feature branch: `feature/patram-document-intelligence` (latest; verified code commit `4a9b48e`; CI run `50776045267` passed)
 - Baseline preserved: `main` and `audit/thecommander-baseline` at `66dad75`; `release/production` untouched
 - Base stabilization commit: `18206d6` on `engineering/product-stabilization`
 - Product stabilization: completed and locally verified
@@ -29,7 +29,7 @@
 - Frontend format, lint, production build: passed.
 - `npm audit`: 0 vulnerabilities. `pip-audit` main + memory service: no known vulnerabilities (local CPU Torch skipped, not on PyPI).
 - Docker production-image smoke: passed (see `docs/evidence/docker-smoke.txt`).
-- GitHub Actions `verify`: runs `50773211306` (integration) and `50773219218` (feature) passed at `a7010b9`.
+- GitHub Actions `verify`: runs `50776037875` (integration) and `50776045267` (feature) passed at `4a9b48e`.
 
 ## Hourly verification
 - Cron entry (user crontab): `0 * * * * /home/watcher/Desktop/TheCommander/scripts/hourly_verification.sh >> /home/watcher/Desktop/TheCommander/.runtime/hourly/cron.log 2>&1`
