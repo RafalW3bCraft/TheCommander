@@ -301,7 +301,7 @@
       "tests/test_document_intelligence.py"
     ],
     "environment": "local_postgres_chromium",
-    "commit_sha": null,
+    "commit_sha": "6df7146",
     "remaining_issues": []
   },
   {
@@ -325,7 +325,7 @@
       "tests/test_document_intelligence.py"
     ],
     "environment": "http_mock_only",
-    "commit_sha": null,
+    "commit_sha": "6df7146",
     "remaining_issues": [
       "Real GPU/Hugging Face inference not executed."
     ]
@@ -354,7 +354,7 @@
       "tests/test_document_intelligence.py"
     ],
     "environment": "local_postgres_chromium",
-    "commit_sha": null,
+    "commit_sha": "6df7146",
     "remaining_issues": []
   },
   {
@@ -380,7 +380,7 @@
       "tests/test_document_intelligence.py"
     ],
     "environment": "local_postgres_chromium",
-    "commit_sha": null,
+    "commit_sha": "6df7146",
     "remaining_issues": []
   },
   {
@@ -404,7 +404,7 @@
       "hackathons/bharatgen/evaluation/fixture-run/"
     ],
     "environment": "test_double_only",
-    "commit_sha": null,
+    "commit_sha": "6df7146",
     "remaining_issues": [
       "Live Patram evaluation and CORD v2 evaluation not run."
     ]
@@ -429,7 +429,7 @@
       "tests/test_document_intelligence.py"
     ],
     "environment": "local",
-    "commit_sha": null,
+    "commit_sha": "6df7146",
     "remaining_issues": []
   },
   {
@@ -447,7 +447,7 @@
     "browser_evidence": [],
     "backend_evidence": [],
     "environment": null,
-    "commit_sha": null,
+    "commit_sha": "6df7146 (deferral package only)",
     "remaining_issues": [
       "Official development window opens 11 January 2027."
     ]
@@ -469,7 +469,7 @@
     "browser_evidence": [],
     "backend_evidence": [],
     "environment": "render_not_available",
-    "commit_sha": null,
+    "commit_sha": "6df7146",
     "remaining_issues": [
       "No Render credentials or deployment authorization in environment."
     ]
@@ -494,7 +494,7 @@
       "tests/test_hardening.py"
     ],
     "environment": "local_postgres",
-    "commit_sha": null,
+    "commit_sha": "6df7146",
     "remaining_issues": []
   },
   {
@@ -512,7 +512,7 @@
     "browser_evidence": [],
     "backend_evidence": [],
     "environment": "dns_inspected_only",
-    "commit_sha": null,
+    "commit_sha": "6df7146",
     "remaining_issues": [
       "No Render/DNS credentials; no DNS changes made."
     ]
@@ -538,7 +538,7 @@
       "tests/test_hardening.py"
     ],
     "environment": "local",
-    "commit_sha": null,
+    "commit_sha": "6df7146",
     "remaining_issues": []
   },
   {
@@ -561,7 +561,7 @@
       "tests/test_document_intelligence.py"
     ],
     "environment": "local_postgres",
-    "commit_sha": null,
+    "commit_sha": "6df7146",
     "remaining_issues": []
   },
   {
@@ -577,7 +577,7 @@
     "browser_evidence": [],
     "backend_evidence": [],
     "environment": null,
-    "commit_sha": null,
+    "commit_sha": "6df7146",
     "remaining_issues": [
       "Requires Render, GPU/Hugging Face access and live provider credentials."
     ]
