@@ -31,7 +31,7 @@
 ## D. Testing results
 - Backend local: **241 passed, 7 skipped, 86.50% coverage** (642.89 s).
 - Browser local: **Chromium 13/13 passed**; **Firefox 13/13 passed**; WebKit launch blocked by missing host libraries.
-- GitHub Actions `verify`: passed on `integration/thecommander-next` and `feature/patram-document-intelligence` (latest runs 50764253781 / 50764282564; final docs/test runs confirmed green).
+- GitHub Actions `verify`: passed on `integration/thecommander-next` and `feature/patram-document-intelligence` (latest runs 50765234533 / 50765243292; final docs/test runs confirmed green).
 - Docker smoke: production image build, `$PORT`, health endpoints, run worker, document worker, upload and PostgreSQL notes passed.
 - Ruff, Ruff format, mypy, secret scan: passed.
 - `npm audit`: 0 vulnerabilities; `pip-audit` (main and memory service): no known vulnerabilities (Torch skipped because the local CPU build is not on PyPI).
