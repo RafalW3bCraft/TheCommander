@@ -49,7 +49,7 @@
     "playwright": {
       "passed": 13,
       "failed": 0,
-      "duration_seconds": 144.0,
+      "duration_seconds": 120.0,
       "browsers": [
         "chromium"
       ]
@@ -75,7 +75,20 @@
       "cases": 60,
       "adapter_kind": "test_double",
       "not_model_accuracy": true
-    }
+    },
+    "playwright_firefox": {
+      "passed": 13,
+      "failed": 0,
+      "duration_seconds": 156.0,
+      "browsers": [
+        "firefox"
+      ]
+    },
+    "playwright_webkit": {
+      "status": "blocked",
+      "reason": "Host missing libicu74 and libjpeg-turbo8; Playwright install-deps requires root"
+    },
+    "api_rate_limit_e2e_fix": "Configurable API rate limit; production default remains 300/min, disposable e2e server uses 5000/min."
   },
   "not_run_or_blocked": [
     "Real Patram 1.5 GPU inference",

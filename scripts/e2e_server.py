@@ -35,6 +35,7 @@ settings = Settings(
     app_origin="http://127.0.0.1:8010",
     document_intelligence_enabled=True,
     document_adapter="test_double",
+    api_rate_limit_per_minute=5000,
 )
 db = Database(settings)
 db.migrate()

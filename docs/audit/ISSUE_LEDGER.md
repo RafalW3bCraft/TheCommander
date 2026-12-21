@@ -18,3 +18,4 @@
 | TC-114 | P1 | Patram live inference | Blocked | No authorized GPU / Hugging Face access in this environment | Real HTTP adapter + separate GPU runtime; test double clearly labelled | `tests/test_document_patram_live.py` (gated) |
 | TC-115 | P1 | Render/DNS | Blocked | No Render credentials/authorization in environment | Blueprint + verified DNS state + cutover runbook | `docs/deployment/` |
 | TC-116 | P1 | VisionPsy | Blocked by timing | Official development period is 11–17 Jan 2027 | Deferred implementation and handoff package | `hackathons/visionpsy/` |
+| TC-117 | P2 | E2E CI | Fixed | Fast CI exceeded shared browser-owner 300/min API throttle | Configurable API limit; e2e server uses 5000/min, production default 300 | `tests/test_hardening.py`, GitHub CI rerun |

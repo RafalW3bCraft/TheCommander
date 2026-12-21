@@ -143,7 +143,7 @@ def create_app(settings=None, transport=None):
 
     def principal(request: Request):
         row = auth.authenticate(db, request)
-        auth.throttle(db, "api:" + str(row["owner_id"]), 300)
+        auth.throttle(db, "api:" + str(row["owner_id"]), settings.api_rate_limit_per_minute)
         return row["owner_id"]
 
     def set_session_cookie(response, token):

@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "lint": "eslint src e2e *.ts *.js",
     "test:e2e": "playwright test",
+    "test:e2e:cross-browser": "playwright test --config playwright.cross-browser.config.ts",
     "format": "prettier --write src e2e *.ts *.js package.json tsconfig.json",
     "format:check": "prettier --check src e2e *.ts *.js package.json tsconfig.json",
     "api:types": "openapi-typescript ../docs/openapi.json -o src/api-schema.d.ts && prettier --write src/api-schema.d.ts"

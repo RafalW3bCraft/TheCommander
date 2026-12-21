@@ -11,6 +11,7 @@ from pydantic import ValidationError
 from test_workflows import app as workflow_app
 from test_workflows import proposal
 
+from commander.api import create_app
 from commander.connections import owner_lock
 from commander.db import Database
 from commander.db import json as db_json
@@ -242,3 +243,24 @@ def test_database_notes_are_durable_and_exclusive(settings):
 def _acquire_lock(db, owner, acquired):
     with owner_lock(db, owner):
         acquired.append(True)
+
+
+def test_api_rate_limit_setting_is_enforced(settings):
+    from fastapi.testclient import TestClient
+
+    configured = settings.model_copy(update={"api_rate_limit_per_minute": 10})
+    with TestClient(create_app(configured)) as client:
+        response = client.post(
+            "/api/auth/bootstrap",
+            json={
+                "username": "rate-owner",
+                "password": "fictional-test-password",
+                "token": configured.bootstrap_token,
+            },
+        )
+        assert response.status_code == 200
+        for _ in range(10):
+            assert client.get("/api/auth/me").status_code == 200
+        limited = client.get("/api/auth/me")
+        assert limited.status_code == 429
+        assert limited.json()["error"]["code"] == "rate_limited"

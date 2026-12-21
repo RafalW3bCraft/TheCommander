@@ -1,0 +1,27 @@
+[WebServer] INFO:     Started server process [117727]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8010 (Press CTRL+C to quit)
+
+Running 13 tests using 1 worker
+
+(node:117892) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [firefox] › e2e/accounts.spec.ts:17:1 › operator invitation creates a private account with revocable independent sessions (22.6s)
+  ✓   2 [firefox] › e2e/documents.spec.ts:17:1 › documents upload, verify, review, correct and export (15.7s)
+  ✓   3 [firefox] › e2e/sandbox.spec.ts:4:1 › sandbox displays evidence and requires deliberate exact approval (7.1s)
+  ✓   4 [firefox] › e2e/workflows.spec.ts:21:1 › desktop owner memory connections three skills approvals and receipts (26.8s)
+  ✓   5 [firefox] › e2e/workflows.spec.ts:162:1 › mobile keyboard schedule survives closed page and can be edited paused deleted (13.6s)
+  ✓   6 [firefox] › e2e/workflows.spec.ts:253:1 › expired session returns to sign-in and tablet navigation remains usable (12.0s)
+  ✓   7 [firefox] › e2e/workflows.spec.ts:293:1 › delayed responses preserve memory search, edits, selected notes and cancelled runs (13.5s)
+  ✓   8 [firefox] › e2e/workflows.spec.ts:474:1 › conversation switching ignores delayed history (5.0s)
+  ✓   9 [firefox] › e2e/workflows.spec.ts:555:1 › settings persist and expose redacted health and privacy controls (6.1s)
+[WebServer] run_failure run=35de7156-57b7-4b4c-bd89-52e9a973f2d4 code=disconnected type=DomainError
+  ✓  10 [firefox] › e2e/workflows.spec.ts:594:1 › empty memory and revoked inference show recoverable persisted states (8.9s)
+[WebServer] run_failure run=1e7c9b8a-cf3b-4122-bd6b-bf41e7beff52 code=disconnected type=DomainError
+  ✓  11 [firefox] › e2e/z-upgrade.spec.ts:25:1 › project selection scopes new runs and rejects stale project renames (4.9s)
+[WebServer] run_failure run=a5574b10-a97d-488e-b52d-0eb2f058aba4 code=disconnected type=DomainError
+  ✓  12 [firefox] › e2e/z-upgrade.spec.ts:115:1 › assistant renders safe Markdown without executing HTML or loading images (7.8s)
+  ✓  13 [firefox] › e2e/z-upgrade.spec.ts:191:1 › memory recall explains disabled and degraded index states (4.8s)
+
+  13 passed (2.6m)

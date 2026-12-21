@@ -14,6 +14,8 @@
 
 ## Final local run
 
-- **13 passed, 0 failed** in 2.4 minutes on Chromium 1248.
+- **13 passed, 0 failed** in 2.0 minutes on Chromium 1248.
+- **13 passed, 0 failed** in 2.6 minutes on Firefox 157 (Playwright 1.64.1).
+- WebKit launch is blocked by missing host libraries (`libicu74`, `libjpeg-turbo8`); see `docs/evidence/webkit-blocker.txt`.
 - Includes the new Documents upload → verify → review → correct → export journey and Axe checks.
 - Evidence: `docs/evidence/browser-results.json`, screenshots under `docs/evidence/`, and `docs/evidence/test-results.json`.

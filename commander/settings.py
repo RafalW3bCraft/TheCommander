@@ -63,6 +63,7 @@ class Settings(BaseSettings):
     max_run_seconds: int = Field(default=180, ge=30, le=600)
     max_daily_runs: int = Field(default=50, ge=1, le=5000)
     max_daily_tokens: int = Field(default=100000, ge=1000)
+    api_rate_limit_per_minute: int = Field(default=300, ge=10, le=10000)
     daily_spend_limit_usd: float | None = Field(default=None, gt=0)
     input_usd_per_million: float | None = Field(default=None, ge=0)
     output_usd_per_million: float | None = Field(default=None, ge=0)
