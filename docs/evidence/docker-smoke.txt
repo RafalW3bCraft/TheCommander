@@ -1,0 +1,14 @@
+# Docker production-image smoke — 2026-12-21
+
+- `docker build -t thecommander-smoke:test .` -> success (multi-stage Node 22 frontend + Python 3.13 runtime, non-root user, 29 runtime packages).
+- API container started on host `PORT=18000` with `DATABASE_SCHEMA=commander_smoke`, `DATABASE_NOTES=true`, `DOCUMENT_INTELLIGENCE_ENABLED=true`, `DOCUMENT_ADAPTER=test_double`, `PRODUCTION=false`.
+- `/health/live` -> `{"status":"alive"}`
+- `/health/ready` -> `{"status":"ready"}`
+- `/health/worker` -> `{"status":"ready"}` (run worker container running)
+- `/` -> HTTP 200 serving built React index.
+- Bootstrap owner -> HTTP 200.
+- Document upload -> HTTP 200 queued; document worker container processed it -> `succeeded`, `ABSTAIN` (test double with no scripted response).
+- `/api/documents/status` -> worker online, test double, adapter `test_double`.
+- Workspace connection enabled -> `POST /api/notes` HTTP 200 `{"name":"smoke.md","bytes":20,"verified":true}`; `GET /api/notes` returned the note from PostgreSQL.
+
+All smoke containers and the disposable `commander_smoke` database were removed after verification.

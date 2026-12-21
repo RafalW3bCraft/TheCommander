@@ -19,6 +19,9 @@
 - `pip-audit --local --skip-editable`: no known vulnerabilities after locked upgrades.
 - Secret scan: `scripts/scan_secrets.py` passed.
 
+## Docker smoke
+- `docs/evidence/docker-smoke.txt`: production image build, `$PORT`, health checks, run worker, document worker, upload and PostgreSQL notes.
+
 ## Production/deployment
 - Render blueprint: `render.yaml`.
 - Domain DNS inspection: `docs/deployment/DOMAIN_SETUP.md`.

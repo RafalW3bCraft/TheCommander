@@ -96,6 +96,18 @@
       "conclusion": "success",
       "duration_seconds": 365,
       "url": "https://github.com/RafalW3bCraft/TheCommander/actions/runs/50762651318"
+    },
+    "docker_smoke": {
+      "image_build": "success",
+      "api_port_env": "verified on PORT=18000",
+      "health_live": "alive",
+      "health_ready": "ready",
+      "health_worker": "ready",
+      "frontend_root": "HTTP 200",
+      "bootstrap": "HTTP 200",
+      "document_upload_and_worker": "succeeded / ABSTAIN (test double)",
+      "postgres_notes": "HTTP 200 and listed",
+      "evidence": "docs/evidence/docker-smoke.txt"
     }
   },
   "not_run_or_blocked": [
