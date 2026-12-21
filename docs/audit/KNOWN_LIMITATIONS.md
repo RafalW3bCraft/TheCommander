@@ -20,3 +20,5 @@
 - Conversation result text can remain in run records after a conversation is deleted; privacy copy now states this accurately.
 - No general file/object storage service is configured; document assets are stored in PostgreSQL with bounded sizes.
 - The Render blueprint uses free database/starter service plans as templates; production requires owner-approved paid plans and a backup policy.
+- Policies in `docs/policies/` are operational drafts requiring operator identity/contact and qualified legal review before public or commercial use.
+- No billing, subscription, team sharing, SSO/SAML, support SLA or enterprise certifications exist yet; see `docs/business/BUSINESS_READINESS.md`.

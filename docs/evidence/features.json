@@ -129,5 +129,33 @@
       "render.yaml",
       "docs/deployment/RENDER_SETUP.md"
     ]
+  },
+  {
+    "id": "FEAT-016",
+    "name": "In-app policies, legal documents and RafalW3bCraft attribution",
+    "status": "BROWSER_VERIFIED",
+    "evidence": [
+      "frontend/e2e/policies.spec.ts",
+      "frontend/src/PoliciesPage.tsx",
+      "docs/policies/"
+    ]
+  },
+  {
+    "id": "FEAT-017",
+    "name": "Competitive analysis and business readiness assessment",
+    "status": "DOCUMENTED",
+    "evidence": [
+      "docs/business/COMPETITIVE_ANALYSIS.md",
+      "docs/business/BUSINESS_READINESS.md"
+    ]
+  },
+  {
+    "id": "FEAT-018",
+    "name": "Hourly verification automation",
+    "status": "VERIFIED_LOCALLY",
+    "evidence": [
+      "scripts/hourly_verification.sh",
+      ".runtime/hourly/20261221T094537Z.json"
+    ]
   }
 ]
