@@ -8,7 +8,7 @@
     "engineering/product-stabilization": "18206d6",
     "feature/patram-document-intelligence": "6df7146",
     "feature/visionpsy-visual-operator": "66dad75 (deferred)",
-    "integration/thecommander-next": "66dad75 (pending merge)",
+    "integration/thecommander-next": "d9f5794",
     "release/production": "66dad75 (pending promotion)"
   },
   "verification": {

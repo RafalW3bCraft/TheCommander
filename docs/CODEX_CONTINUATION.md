@@ -2,9 +2,9 @@
 
 ## Current state
 - Repository: `/home/watcher/Desktop/TheCommander`
-- Working branch: `feature/patram-document-intelligence`
+- Working branch: `integration/thecommander-next` (verified feature tip `d9f5794`)
 - Base stabilization commit: `18206d6` on `engineering/product-stabilization`
-- Current BharatGen feature commit: `6df7146` on `feature/patram-document-intelligence`
+- BharatGen feature commits: `6df7146` + evidence `d9f5794` on `feature/patram-document-intelligence`; fast-forwarded to `integration/thecommander-next`
 - Baseline commit: `66dad75` on `main` and `audit/thecommander-baseline`
 - Product stabilization: completed and locally verified.
 - BharatGen Document Intelligence: implemented on the feature branch; real GPU inference remains blocked.
