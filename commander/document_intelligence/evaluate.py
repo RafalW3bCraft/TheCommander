@@ -31,6 +31,7 @@ from commander.document_intelligence.preprocessing import (
     PageImage,
     assess_quality,
     focused_crop,
+    render_pages,
 )
 from commander.document_intelligence.prompts import (
     FOCUSED_PROMPT,
@@ -54,6 +55,8 @@ class EvalCase:
     scripted_full: dict | None = None
     scripted_focused: dict | None = None
     notes: str = ""
+    labeled: bool = True
+    source_name: str = ""
 
 
 def _sha256(data: bytes) -> str:
@@ -160,9 +163,10 @@ def _read_case(case: EvalCase, adapter: PatramAdapter | None, adapter_kind: str)
             default_focused=case.scripted_focused,
         )
     assert adapter is not None
+    media_type = getattr(case, "media_type", "image/png")
     image = Image.open(io.BytesIO(case.image_bytes))
-    page = PageImage(1, "image/png", case.image_bytes, image.width, image.height)
-    full = adapter.read(case.image_bytes, "image/png", FULL_PROMPT, "full")
+    page = PageImage(1, media_type, case.image_bytes, image.width, image.height)
+    full = adapter.read(case.image_bytes, media_type, FULL_PROMPT, "full")
     bbox = full.parsed.bbox if full.parsed else None
     crop_bytes, _ = focused_crop(page, bbox)
     focused = adapter.read(crop_bytes, "image/png", FOCUSED_PROMPT, "focused")
@@ -179,11 +183,15 @@ def evaluate_cases(cases: list[EvalCase], adapter_kind: str, adapter: PatramAdap
             "B_focused_reread": _baseline_b(full, focused),
             "C_commander_verified": _baseline_c(full, focused, quality),
         }
+        labeled = getattr(case, "labeled", True)
+        source_name = getattr(case, "source_name", "")
         for baseline, prediction in baselines.items():
             value = prediction["value"]
             gt = case.ground_truth_amount
             normalized_correct = False
-            if gt is None:
+            if not labeled:
+                normalized_correct = False
+            elif gt is None:
                 normalized_correct = value is None
             elif value is not None:
                 try:
@@ -191,7 +199,8 @@ def evaluate_cases(cases: list[EvalCase], adapter_kind: str, adapter: PatramAdap
                 except InvalidOperation:
                     normalized_correct = False
             currency_ok = (
-                gt is None
+                not labeled
+                or gt is None
                 or not case.ground_truth_currency
                 or prediction.get("currency") in (None, case.ground_truth_currency)
             )
@@ -200,18 +209,24 @@ def evaluate_cases(cases: list[EvalCase], adapter_kind: str, adapter: PatramAdap
                 {
                     "baseline": baseline,
                     "case_id": case.id,
+                    "source": source_name,
                     "category": case.category,
                     "split": case.split,
+                    "labeled": labeled,
                     "status": prediction["status"],
                     "normalized_value": value,
                     "currency": prediction.get("currency"),
                     "reason": prediction["reason"],
                     "ground_truth": str(gt) if gt is not None else None,
                     "ground_truth_currency": case.ground_truth_currency,
-                    "normalized_correct": normalized_correct and currency_ok,
-                    "accepted_correct": accepted and normalized_correct and currency_ok,
-                    "incorrect_accept": accepted and not (normalized_correct and currency_ok),
-                    "missing_detected": gt is None and prediction["status"] == "ABSTAIN",
+                    "normalized_correct": labeled and normalized_correct and currency_ok,
+                    "accepted_correct": accepted and labeled and normalized_correct and currency_ok,
+                    "incorrect_accept": accepted
+                    and labeled
+                    and not (normalized_correct and currency_ok),
+                    "missing_detected": labeled
+                    and gt is None
+                    and prediction["status"] == "ABSTAIN",
                     "latency_ms": full.latency_ms + focused.latency_ms,
                     "model_calls": 2,
                     "adapter_kind": full.adapter_kind,
@@ -224,27 +239,35 @@ def evaluate_cases(cases: list[EvalCase], adapter_kind: str, adapter: PatramAdap
 
 def _summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
     total = len(rows)
-    present = [row for row in rows if row["ground_truth"] is not None]
-    missing = [row for row in rows if row["ground_truth"] is None]
+    labeled = [row for row in rows if row.get("labeled", True)]
+    unlabeled = [row for row in rows if not row.get("labeled", True)]
+    present = [row for row in labeled if row["ground_truth"] is not None]
+    missing = [row for row in labeled if row["ground_truth"] is None]
     accepted = [row for row in rows if row["status"] == "ACCEPT"]
-    accepted_correct = [row for row in accepted if row["accepted_correct"]]
-    incorrect_accept = [row for row in accepted if row["incorrect_accept"]]
+    accepted_labeled = [row for row in accepted if row.get("labeled", True)]
+    accepted_correct = [row for row in accepted_labeled if row["accepted_correct"]]
+    incorrect_accept = [row for row in accepted_labeled if row["incorrect_accept"]]
     latencies = [row["latency_ms"] for row in rows]
     ordered = sorted(latencies)
     p95 = ordered[min(len(ordered) - 1, int(len(ordered) * 0.95))] if ordered else 0
     return {
         "total": total,
+        "labeled_total": len(labeled),
+        "unlabeled_count": len(unlabeled),
+        "unlabeled_rate": len(unlabeled) / total if total else None,
         "present_targets": len(present),
-        "normalized_correct": sum(row["normalized_correct"] for row in rows),
+        "normalized_correct": sum(row["normalized_correct"] for row in labeled),
         "normalized_accuracy_present": (
             sum(row["normalized_correct"] for row in present) / len(present) if present else None
         ),
         "accepted": len(accepted),
         "accepted_correct": len(accepted_correct),
-        "accepted_accuracy": len(accepted_correct) / len(accepted) if accepted else None,
-        "accepted_coverage": len(accepted) / total if total else None,
+        "accepted_accuracy": (
+            len(accepted_correct) / len(accepted_labeled) if accepted_labeled else None
+        ),
+        "accepted_coverage": len(accepted_labeled) / len(labeled) if labeled else None,
         "incorrect_accept_count": len(incorrect_accept),
-        "incorrect_accept_rate": len(incorrect_accept) / total if total else None,
+        "incorrect_accept_rate": (len(incorrect_accept) / len(labeled) if labeled else None),
         "review_count": sum(row["status"] == "REVIEW" for row in rows),
         "review_rate": sum(row["status"] == "REVIEW" for row in rows) / total if total else None,
         "abstain_count": sum(row["status"] == "ABSTAIN" for row in rows),
@@ -347,6 +370,14 @@ def _report(metrics: dict[str, Any], env: dict[str, Any], adapter_kind: str) -> 
             f"| {name} | {data['accepted_accuracy']} | {data['accepted_coverage']} | "
             f"{data['incorrect_accept_count']} | {data['review_rate']} | {data['abstain_rate']} |"
         )
+    if any(data.get("unlabeled_count") for data in metrics.values()):
+        lines.extend(
+            [
+                "",
+                "> Unlabeled cases are excluded from accuracy and coverage denominators; "
+                "routing counts (ACCEPT/REVIEW/ABSTAIN) still include them.",
+            ]
+        )
     lines.extend(
         [
             "",
@@ -373,7 +404,8 @@ def _write_outputs(out_dir: Path, rows, metrics, env, adapter_kind: str, results
     failures = [
         row
         for row in rows
-        if row["incorrect_accept"] or row["status"] != "ACCEPT" or not row["normalized_correct"]
+        if row["status"] != "ACCEPT"
+        or (row.get("labeled", True) and (row["incorrect_accept"] or not row["normalized_correct"]))
     ]
     _write_jsonl(out_dir / "failures.jsonl", failures)
     metrics_payload = {
@@ -459,6 +491,83 @@ def load_cord_cases(cord_root: Path, limit: int | None = None) -> list[EvalCase]
     return cases
 
 
+def _parse_label(value: Any, name: str) -> tuple[Decimal | None, str | None]:
+    if value is None:
+        return None, None
+    currency = None
+    amount_value = value
+    if isinstance(value, dict):
+        amount_value = value.get("amount")
+        currency = value.get("currency")
+        if amount_value is None:
+            return None, str(currency).upper() if currency else None
+    if isinstance(amount_value, (int, float)):
+        amount_value = str(amount_value)
+    if not isinstance(amount_value, str):
+        raise SystemExit(f"Invalid label for {name}: expected amount string/number, object or null")
+    parsed = parse_amount(amount_value, default_currency=currency)
+    if parsed.value is None:
+        raise SystemExit(f"Invalid amount label for {name}: {amount_value!r}")
+    return parsed.value, (currency or parsed.currency)
+
+
+def load_directory_cases(
+    input_dir: Path, labels_path: Path | None = None, limit: int | None = None
+) -> list[EvalCase]:
+    """Load judge-supplied documents from a directory; labels are optional."""
+    if not input_dir.is_dir():
+        raise SystemExit(f"--input-dir is not a directory: {input_dir}")
+    labels: dict[str, Any] | None = None
+    if labels_path is not None:
+        raw_labels = json.loads(labels_path.read_text())
+        if not isinstance(raw_labels, dict):
+            raise SystemExit("--labels must be a JSON object keyed by filename or stem")
+        labels = raw_labels
+    supported = {".png", ".jpg", ".jpeg", ".pdf"}
+    files = sorted(
+        path for path in input_dir.iterdir() if path.is_file() and path.suffix.lower() in supported
+    )
+    cases: list[EvalCase] = []
+    for index, path in enumerate(files):
+        if limit and len(cases) >= limit:
+            break
+        data = path.read_bytes()
+        media_type = (
+            "application/pdf"
+            if path.suffix.lower() == ".pdf"
+            else ("image/png" if data.startswith(b"\x89PNG") else "image/jpeg")
+        )
+        page = render_pages(data, media_type, 1, 25_000_000)[0]
+        labeled = labels is not None
+        amount: Decimal | None = None
+        currency: str | None = None
+        if labels is not None:
+            if path.name in labels:
+                raw_label = labels[path.name]
+            elif path.stem in labels:
+                raw_label = labels[path.stem]
+            else:
+                labeled = False
+                raw_label = None
+            if labeled:
+                amount, currency = _parse_label(raw_label, path.name)
+        cases.append(
+            EvalCase(
+                id=f"dir-{index:04d}",
+                category="custom_documents",
+                split="test",
+                image_bytes=page.data,
+                media_type="image/png",
+                ground_truth_amount=amount,
+                ground_truth_currency=currency,
+                notes="Judge/user-supplied document directory.",
+                labeled=labeled,
+                source_name=path.name,
+            )
+        )
+    return cases
+
+
 def build_live_adapter(args) -> PatramAdapter:
     base_url = args.patram_base_url or os.environ.get("PATRAM_BASE_URL", "")
     api_key = args.patram_api_key or os.environ.get("PATRAM_API_KEY", "")
@@ -479,13 +588,17 @@ def main(argv: list[str] | None = None):
     parser = argparse.ArgumentParser(
         description="Evaluate BharatGen Document Intelligence baselines"
     )
-    parser.add_argument("--suite", choices=["synthetic", "cord", "all"], default="synthetic")
+    parser.add_argument(
+        "--suite", choices=["synthetic", "cord", "all", "directory"], default="synthetic"
+    )
     parser.add_argument("--split", choices=["dev", "heldout", "test", "all"], default="all")
     parser.add_argument(
         "--adapter", choices=["test-double", "vllm", "transformers"], default="test-double"
     )
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--cord-root", type=Path)
+    parser.add_argument("--input-dir", type=Path)
+    parser.add_argument("--labels", type=Path)
     parser.add_argument("--model", default="bharatgenai/Patram1.5-7B")
     parser.add_argument("--model-revision", default="")
     parser.add_argument("--patram-base-url", default="")
@@ -527,6 +640,10 @@ def main(argv: list[str] | None = None):
         if not args.cord_root:
             raise SystemExit("--cord-root is required for CORD v2 evaluation")
         cases.extend(load_cord_cases(args.cord_root, args.limit))
+    if args.suite == "directory":
+        if not args.input_dir:
+            raise SystemExit("--input-dir is required for directory evaluation")
+        cases.extend(load_directory_cases(args.input_dir, args.labels, args.limit))
     if args.limit:
         cases = cases[: args.limit]
     if not cases:
@@ -539,8 +656,17 @@ def main(argv: list[str] | None = None):
     env["duration_seconds"] = round(time.monotonic() - started, 3)
     env["case_count"] = len(cases)
     _write_outputs(args.out, rows, metrics, env, adapter_kind, args.results_path)
+    print((args.out / "report.md").read_text())
     print(
-        json.dumps({"adapter": adapter_kind, "cases": len(cases), "out": str(args.out)}, indent=2)
+        json.dumps(
+            {
+                "adapter": adapter_kind,
+                "cases": len(cases),
+                "labeled_cases": sum(case.labeled for case in cases),
+                "out": str(args.out),
+            },
+            indent=2,
+        )
     )
 
 

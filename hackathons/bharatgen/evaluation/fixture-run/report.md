@@ -2,8 +2,8 @@
 
 Adapter: `test_double`  
 Model: `bharatgenai/Patram1.5-7B` @ `test-double`  
-Commit: `6df71468b562d1a7aa30d60afc15f9353b57cc13`  
-Generated: `2026-12-21T08:22:08.141040+00:00`
+Commit: `1c0dacc5941ae01396966da67bd9b338fff68933`  
+Generated: `2026-12-21T16:48:35.580900+00:00`
 
 > **Test double only.** These numbers verify harness behavior and are not Patram model accuracy.
 

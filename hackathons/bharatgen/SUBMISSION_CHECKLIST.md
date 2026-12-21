@@ -1,17 +1,22 @@
 # Submission Checklist
 
-- [x] Official event dates/rules checked (18–28 Dec 2026; Track 3; deadline 28 Dec 2026 11:59 PM IST).
+- [x] Official event dates/rules checked (18–28 Dec 2026; Track 3; deadline 28 Dec 2026 11:59 PM IST; HackerEarth submission).
+- [x] Published judging weights recorded (Evaluation quality 25, Results 25, Use of Patram 1.5 20, Problem and impact 15, Demo and documentation 15).
 - [x] Patram 1.5 model metadata/license checked (Apache-2.0, gated, pinned revision recorded).
 - [x] Real Patram adapter implemented (vLLM + Transformers runtime contract).
-- [ ] Real Patram 1.5 GPU inference executed and recorded. **Blocked: no authorized GPU/HF access.**
 - [x] ACCEPT/REVIEW/ABSTAIN policy and human review implemented.
 - [x] 60-document synthetic Indian stress suite and A/B/C harness implemented.
+- [x] One-command evaluation script that prints results (`hackathons/bharatgen/run_evaluation.sh`).
+- [x] Judge-supplied document directory mode with optional labels (`SUITE=directory INPUT_DIR=... LABELS=...`).
+- [x] Reproducible command and output formats documented (`REPRODUCE.md`).
+- [x] Failure analysis and limitations documented (`FAILURE_ANALYSIS.md`).
+- [x] ≤2-page write-up drafted (`PROJECT_DESCRIPTION.md`; finalize after live results).
+- [x] Eligibility/reuse position documented and clarification draft prepared (`ELIGIBILITY_AND_REUSE.md`; not sent).
+- [x] Public repository default branch updated with integrated work (https://github.com/RafalW3bCraft/TheCommander).
+- [ ] Real Patram 1.5 GPU inference executed and recorded. **Blocked: no authorized GPU/HF access.**
 - [ ] Live synthetic evaluation completed. **Blocked on GPU.**
 - [ ] CORD v2 evaluation completed. **Blocked on dataset download/export.**
-- [x] Reproducible command and output formats documented.
-- [x] Failure analysis and limitations documented.
-- [x] Public repository exists (https://github.com/RafalW3bCraft/TheCommander), but final branch publication/submission requires owner authorization.
-- [ ] ≤2-page write-up finalized with measured live results.
+- [ ] Live results inserted into `RESULTS.md` and `PROJECT_DESCRIPTION.md`.
 - [ ] ≤3-minute demonstration video recorded from live application footage.
-- [ ] Eligibility/reuse clarification resolved if organizers require it.
+- [ ] Eligibility/reuse clarification sent/resolved if organizers require it. **Requires owner authorization.**
 - [ ] Final entry submitted. **Requires explicit owner authorization.**

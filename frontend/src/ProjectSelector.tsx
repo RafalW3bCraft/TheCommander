@@ -15,6 +15,7 @@ export function ProjectSelector({
   onSaved: () => Promise<void>;
 }) {
   const [editing, setEditing] = useState<"create" | "rename" | null>(null);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [name, setName] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -28,7 +29,7 @@ export function ProjectSelector({
           <select
             aria-label="Project"
             value={selected}
-            disabled={!projects.length || busy || !!editing}
+            disabled={!projects.length || busy || !!editing || confirmingDelete}
             onChange={(e) => onSelect(e.target.value)}
           >
             {!projects.length && <option value="">Loading projects…</option>}
@@ -42,7 +43,7 @@ export function ProjectSelector({
         </label>
         <button
           className="secondary"
-          disabled={busy || !!editing}
+          disabled={busy || !!editing || confirmingDelete}
           onClick={() => {
             setName("");
             setError("");
@@ -53,7 +54,7 @@ export function ProjectSelector({
         </button>
         <button
           className="quiet"
-          disabled={!current || busy || !!editing}
+          disabled={!current || busy || !!editing || confirmingDelete}
           onClick={() => {
             setName(current!.name);
             setRevision(current!.revision);
@@ -63,11 +64,81 @@ export function ProjectSelector({
         >
           Rename project
         </button>
+        {current && !current.is_default && (
+          <button
+            className="quiet danger"
+            disabled={busy || !!editing || confirmingDelete}
+            onClick={() => {
+              setError("");
+              setConfirmingDelete(true);
+            }}
+          >
+            Delete project
+          </button>
+        )}
       </div>
-      {!editing && error && (
+      {!editing && !confirmingDelete && error && (
         <p className="error" role="alert">
           {error}
         </p>
+      )}
+      {confirmingDelete && current && (
+        <form
+          className="project-editor"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setBusy(true);
+            setError("");
+            void (async () => {
+              try {
+                await api(
+                  `/projects/${selected}?revision=${current.revision}`,
+                  "DELETE",
+                );
+                const fallback =
+                  projects.find((project) => project.is_default)?.id ?? "";
+                setConfirmingDelete(false);
+                onSelect(fallback);
+                await onSaved();
+              } catch (error) {
+                setError(
+                  error instanceof Error
+                    ? error.message
+                    : "Project could not be deleted.",
+                );
+              } finally {
+                setBusy(false);
+              }
+            })();
+          }}
+        >
+          <p>
+            Delete “{current.name}” permanently? Projects with conversations,
+            runs, schedules, memory, sandbox jobs or index records are blocked
+            from deletion.
+          </p>
+          {error && (
+            <p id="project-delete-error" className="error" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="actions">
+            <button className="danger" disabled={busy}>
+              Confirm delete {current.name}
+            </button>
+            <button
+              type="button"
+              className="quiet"
+              disabled={busy}
+              onClick={() => {
+                setConfirmingDelete(false);
+                setError("");
+              }}
+            >
+              Cancel delete
+            </button>
+          </div>
+        </form>
       )}
       {editing && (
         <form

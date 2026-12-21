@@ -5,7 +5,7 @@
 | F-001 | Owner auth | Securely access private workspace | Login/Bootstrap | `auth.py`, `api.py` | PostgreSQL sessions | BROWSER_VERIFIED | `accounts.spec.ts`, `bootstrap.spec.ts` | Live production smoke |
 | F-002 | Assistant conversations | Ask, plan, research and automate | Assistant | `engine.py`, `runs.py` | Provider, memory, projects | BROWSER_VERIFIED (fixture provider) | `workflows.spec.ts` | Live provider credentials |
 | F-003 | Persistent memory | Retain/control preferences | Memory | `memory.py` | PostgreSQL | BROWSER_VERIFIED | `workflows.spec.ts` | None local |
-| F-004 | Projects | Isolate work | Project selector | `projects.py` | PostgreSQL composite FKs | BROWSER_VERIFIED | `z-upgrade.spec.ts` | None local |
+| F-004 | Projects | Isolate, rename and safely delete work | Project selector | `projects.py` | PostgreSQL composite FKs | BROWSER_VERIFIED | `z-upgrade.spec.ts`, `projects.spec.ts` | None local |
 | F-005 | Skills/research/GitHub approval | Produce cited work and exact writes | Skills/Activity | `broker.py`, `engine.py` | Provider, GitHub, Tavily | BROWSER_VERIFIED (fixture provider) | `workflows.spec.ts` | Live authorized write test |
 | F-006 | Schedules/worker | Run tasks after browser closes | Assistant/Skills | `schedules.py`, `worker.py` | PostgreSQL worker | BROWSER_VERIFIED | `workflows.spec.ts` | Production worker soak |
 | F-007 | Connections/settings | Configure providers safely | Settings | `connections.py`, `preferences.py` | Encrypted secrets | BROWSER_VERIFIED (fixture provider) | `workflows.spec.ts` | Live provider keys |

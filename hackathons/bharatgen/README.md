@@ -9,7 +9,8 @@ TheCommander Document Intelligence is an additive Track 3 implementation that re
 - Published deadline: **28 December 2026, 11:59 PM IST**
 - Model: https://huggingface.co/bharatgenai/Patram1.5-7B
 - Preferred track: **Track 3 — Zero silent errors**
-- Evaluation is a major judging component (published weight: 50/100).
+- Published judging weights: Evaluation quality 25, Results 25, Use of Patram 1.5 20, Problem and impact 15, Demo and documentation 15 (100 points total).
+- Required submission: video up to 3 minutes, write-up up to 2 pages, public repository, one script that runs the evaluation and prints results, and evaluation evidence. Organisers independently test on documents of their own.
 
 ## What is implemented
 - Bounded PNG/JPEG/PDF upload, page rasterization and quality assessment.
@@ -19,10 +20,11 @@ TheCommander Document Intelligence is an additive Track 3 implementation that re
 - ACCEPT/REVIEW/ABSTAIN policy with explainable reasons and no confidence percentages.
 - Human review workspace with raw model reads, checks, corrections and audit history.
 - Deterministic 60-document Indian stress suite and A/B/C baseline evaluation harness.
+- One-command evaluation script (`run_evaluation.sh`) that prints the report and supports judge-supplied document directories (`SUITE=directory`) with optional labels.
 - Clearly labelled test double for offline tests/browser verification.
 
 ## Verified status
 - Backend, PostgreSQL and Chromium browser tests pass with the **test double**.
 - **Real Patram 1.5 GPU inference has not been executed in this environment** because no authorized GPU/Hugging Face access was available. No live Patram accuracy is claimed.
 - CORD v2 loader exists; CORD v2 was not downloaded or redistributed.
-- See `RESULTS.md`, `MODEL_SETUP.md`, `REPRODUCE.md` and `SUBMISSION_CHECKLIST.md`.
+- See `RESULTS.md`, `MODEL_SETUP.md`, `REPRODUCE.md`, `PROJECT_DESCRIPTION.md`, `ELIGIBILITY_AND_REUSE.md` and `SUBMISSION_CHECKLIST.md`.

@@ -282,10 +282,15 @@ test("expired session returns to sign-in and tablet navigation remains usable", 
     fullPage: true,
   });
   await context.clearCookies();
-  await page.getByRole("button", { name: "Memory", exact: true }).click();
+  // Either the next navigation or the background poll detects the expired
+  // session; both paths must end at the sign-in screen without app navigation.
+  await page
+    .getByRole("button", { name: "Memory", exact: true })
+    .click({ timeout: 3000 })
+    .catch(() => {});
   await expect(
     page.getByRole("button", { name: "Sign in", exact: true }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 15000 });
   await expect(page.getByRole("navigation", { name: "Primary" })).toHaveCount(
     0,
   );

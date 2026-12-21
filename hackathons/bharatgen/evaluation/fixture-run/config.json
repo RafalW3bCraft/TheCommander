@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-21T08:22:08.141040+00:00",
-  "git_commit": "6df71468b562d1a7aa30d60afc15f9353b57cc13",
+  "timestamp": "2026-12-21T16:48:35.580900+00:00",
+  "git_commit": "1c0dacc5941ae01396966da67bd9b338fff68933",
   "python": "3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]",
   "platform": "Linux-7.2.11+parrot7.1-amd64-x86_64-with-glibc2.41",
   "adapter_kind": "test_double",
@@ -18,6 +18,6 @@
     "pypdfium2": "5.15.2"
   },
   "gpu": null,
-  "duration_seconds": 1.791,
+  "duration_seconds": 1.86,
   "case_count": 60
 }

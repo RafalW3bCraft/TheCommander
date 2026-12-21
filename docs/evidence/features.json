@@ -167,5 +167,14 @@
       "frontend/playwright.bootstrap.config.ts",
       "docs/evidence/browser-bootstrap-results.json"
     ]
+  },
+  {
+    "id": "FEAT-020",
+    "name": "Disposable project deletion with retained-record protection",
+    "status": "BROWSER_VERIFIED",
+    "evidence": [
+      "frontend/e2e/projects.spec.ts",
+      "frontend/src/ProjectSelector.tsx"
+    ]
   }
 ]

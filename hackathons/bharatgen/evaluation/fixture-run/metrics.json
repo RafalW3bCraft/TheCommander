@@ -4,6 +4,9 @@
   "baselines": {
     "A_raw_single_pass": {
       "total": 60,
+      "labeled_total": 60,
+      "unlabeled_count": 0,
+      "unlabeled_rate": 0.0,
       "present_targets": 50,
       "normalized_correct": 60,
       "normalized_accuracy_present": 1.0,
@@ -27,6 +30,9 @@
       "per_category": {
         "blurred_and_skewed": {
           "total": 10,
+          "labeled_total": 10,
+          "unlabeled_count": 0,
+          "unlabeled_rate": 0.0,
           "present_targets": 10,
           "normalized_correct": 10,
           "normalized_accuracy_present": 1.0,
@@ -50,6 +56,9 @@
         },
         "clean_supplier_bills": {
           "total": 20,
+          "labeled_total": 20,
+          "unlabeled_count": 0,
+          "unlabeled_rate": 0.0,
           "present_targets": 20,
           "normalized_correct": 20,
           "normalized_accuracy_present": 1.0,
@@ -73,6 +82,9 @@
         },
         "confusing_totals_and_discounts": {
           "total": 10,
+          "labeled_total": 10,
+          "unlabeled_count": 0,
+          "unlabeled_rate": 0.0,
           "present_targets": 10,
           "normalized_correct": 10,
           "normalized_accuracy_present": 1.0,
@@ -96,6 +108,9 @@
         },
         "inconsistent_amounts": {
           "total": 10,
+          "labeled_total": 10,
+          "unlabeled_count": 0,
+          "unlabeled_rate": 0.0,
           "present_targets": 10,
           "normalized_correct": 10,
           "normalized_accuracy_present": 1.0,
@@ -119,6 +134,9 @@
         },
         "missing_or_unreadable_totals": {
           "total": 10,
+          "labeled_total": 10,
+          "unlabeled_count": 0,
+          "unlabeled_rate": 0.0,
           "present_targets": 0,
           "normalized_correct": 10,
           "normalized_accuracy_present": null,
@@ -144,6 +162,9 @@
     },
     "B_focused_reread": {
       "total": 60,
+      "labeled_total": 60,
+      "unlabeled_count": 0,
+      "unlabeled_rate": 0.0,
       "present_targets": 50,
       "normalized_correct": 60,
       "normalized_accuracy_present": 1.0,
@@ -167,6 +188,9 @@
       "per_category": {
         "blurred_and_skewed": {
           "total": 10,
+          "labeled_total": 10,
+          "unlabeled_count": 0,
+          "unlabeled_rate": 0.0,
           "present_targets": 10,
           "normalized_correct": 10,
           "normalized_accuracy_present": 1.0,
@@ -190,6 +214,9 @@
         },
         "clean_supplier_bills": {
           "total": 20,
+          "labeled_total": 20,
+          "unlabeled_count": 0,
+          "unlabeled_rate": 0.0,
           "present_targets": 20,
           "normalized_correct": 20,
           "normalized_accuracy_present": 1.0,
@@ -213,6 +240,9 @@
         },
         "confusing_totals_and_discounts": {
           "total": 10,
+          "labeled_total": 10,
+          "unlabeled_count": 0,
+          "unlabeled_rate": 0.0,
           "present_targets": 10,
           "normalized_correct": 10,
           "normalized_accuracy_present": 1.0,
@@ -236,6 +266,9 @@
         },
         "inconsistent_amounts": {
           "total": 10,
+          "labeled_total": 10,
+          "unlabeled_count": 0,
+          "unlabeled_rate": 0.0,
           "present_targets": 10,
           "normalized_correct": 10,
           "normalized_accuracy_present": 1.0,
@@ -259,6 +292,9 @@
         },
         "missing_or_unreadable_totals": {
           "total": 10,
+          "labeled_total": 10,
+          "unlabeled_count": 0,
+          "unlabeled_rate": 0.0,
           "present_targets": 0,
           "normalized_correct": 10,
           "normalized_accuracy_present": null,
@@ -284,6 +320,9 @@
     },
     "C_commander_verified": {
       "total": 60,
+      "labeled_total": 60,
+      "unlabeled_count": 0,
+      "unlabeled_rate": 0.0,
       "present_targets": 50,
       "normalized_correct": 60,
       "normalized_accuracy_present": 1.0,
@@ -307,6 +346,9 @@
       "per_category": {
         "blurred_and_skewed": {
           "total": 10,
+          "labeled_total": 10,
+          "unlabeled_count": 0,
+          "unlabeled_rate": 0.0,
           "present_targets": 10,
           "normalized_correct": 10,
           "normalized_accuracy_present": 1.0,
@@ -330,6 +372,9 @@
         },
         "clean_supplier_bills": {
           "total": 20,
+          "labeled_total": 20,
+          "unlabeled_count": 0,
+          "unlabeled_rate": 0.0,
           "present_targets": 20,
           "normalized_correct": 20,
           "normalized_accuracy_present": 1.0,
@@ -353,6 +398,9 @@
         },
         "confusing_totals_and_discounts": {
           "total": 10,
+          "labeled_total": 10,
+          "unlabeled_count": 0,
+          "unlabeled_rate": 0.0,
           "present_targets": 10,
           "normalized_correct": 10,
           "normalized_accuracy_present": 1.0,
@@ -376,6 +424,9 @@
         },
         "inconsistent_amounts": {
           "total": 10,
+          "labeled_total": 10,
+          "unlabeled_count": 0,
+          "unlabeled_rate": 0.0,
           "present_targets": 10,
           "normalized_correct": 10,
           "normalized_accuracy_present": 1.0,
@@ -399,6 +450,9 @@
         },
         "missing_or_unreadable_totals": {
           "total": 10,
+          "labeled_total": 10,
+          "unlabeled_count": 0,
+          "unlabeled_rate": 0.0,
           "present_targets": 0,
           "normalized_correct": 10,
           "normalized_accuracy_present": null,

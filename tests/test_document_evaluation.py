@@ -79,3 +79,74 @@ def test_cord_loader_reads_exported_test_json(tmp_path):
     assert cases[0].category == "cord_v2_test_indonesian"
     assert str(cases[0].ground_truth_amount) == "50000"
     assert cases[0].ground_truth_currency == "IDR"
+
+
+def test_directory_evaluation_supports_unlabeled_and_labeled_cases(tmp_path):
+    from PIL import Image
+
+    from commander.document_intelligence.evaluate import load_directory_cases
+
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    Image.new("RGB", (800, 600), "white").save(docs / "bill.png")
+    Image.new("RGB", (800, 600), "white").save(docs / "missing.png")
+
+    unlabeled = load_directory_cases(docs)
+    assert len(unlabeled) == 2
+    assert all(not case.labeled for case in unlabeled)
+    rows = evaluate_cases(unlabeled, "test_double", None)
+    summary = summarize(rows)["C_commander_verified"]
+    assert summary["labeled_total"] == 0
+    assert summary["unlabeled_count"] == 2
+    assert summary["accepted_coverage"] is None
+    assert summary["accepted_accuracy"] is None
+    assert summary["incorrect_accept_rate"] is None
+
+    labels = tmp_path / "labels.json"
+    labels.write_text(
+        json.dumps(
+            {
+                "bill.png": {"amount": "1298.00", "currency": "INR"},
+                "missing.png": None,
+            }
+        )
+    )
+    labeled = load_directory_cases(docs, labels)
+    assert [case.labeled for case in labeled] == [True, True]
+    assert str(labeled[0].ground_truth_amount) == "1298.00"
+    assert labeled[0].ground_truth_currency == "INR"
+    assert labeled[1].ground_truth_amount is None
+    rows_labeled = evaluate_cases(labeled, "test_double", None)
+    summary_labeled = summarize(rows_labeled)["C_commander_verified"]
+    assert summary_labeled["labeled_total"] == 2
+    assert summary_labeled["unlabeled_count"] == 0
+    assert summary_labeled["missing_answer_detected"] == 1
+
+
+def test_directory_cli_prints_report_and_marks_custom_cases(tmp_path, capsys):
+    from PIL import Image
+
+    from commander.document_intelligence.evaluate import main
+
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    Image.new("RGB", (800, 600), "white").save(docs / "bill.png")
+    out = tmp_path / "run"
+    main(
+        [
+            "--suite",
+            "directory",
+            "--input-dir",
+            str(docs),
+            "--adapter",
+            "test-double",
+            "--out",
+            str(out),
+        ]
+    )
+    printed = capsys.readouterr().out
+    assert "Document Intelligence Evaluation" in printed
+    assert "Unlabeled cases are excluded" in printed
+    metrics = json.loads((out / "metrics.json").read_text())
+    assert metrics["baselines"]["C_commander_verified"]["unlabeled_count"] == 1
+    assert '"source": "bill.png"' in (out / "predictions.jsonl").read_text()
