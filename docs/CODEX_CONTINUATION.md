@@ -2,8 +2,8 @@
 
 ## Current state
 - Repository: `/home/watcher/Desktop/TheCommander`
-- Working branch: `integration/thecommander-next` at `0e2a3e8` (pushed; GitHub Actions verification pending at handoff)
-- Feature branch: `feature/patram-document-intelligence` at `0e2a3e8` (fast-forwarded, pushed)
+- Working branch: `integration/thecommander-next` at `a7010b9` (pushed; GitHub Actions `verify` passed, run `50773211306`)
+- Feature branch: `feature/patram-document-intelligence` at `a7010b9` (fast-forwarded, pushed; CI run `50773219218` passed)
 - Baseline preserved: `main` and `audit/thecommander-baseline` at `66dad75`; `release/production` untouched
 - Base stabilization commit: `18206d6` on `engineering/product-stabilization`
 - Product stabilization: completed and locally verified
@@ -23,13 +23,13 @@
 
 ## Latest verified results (2026-12-21)
 - Backend: **243 passed, 7 skipped, 87.07% coverage** (599.44 s).
-- Browser: **Chromium 14/14 passed** (2.1 min); **Firefox 14/14 passed** (2.8 min).
+- Browser: **Chromium 14/14 passed** (2.1 min); **Firefox 14/14 passed** (2.7 min); Policies page checked at 320–1920 px widths.
 - WebKit: blocked by missing host libraries `libicu74` and `libjpeg-turbo8`.
 - Ruff, Ruff format, mypy (57 files), secret scan: passed.
 - Frontend format, lint, production build: passed.
 - `npm audit`: 0 vulnerabilities. `pip-audit` main + memory service: no known vulnerabilities (local CPU Torch skipped, not on PyPI).
 - Docker production-image smoke: passed (see `docs/evidence/docker-smoke.txt`).
-- GitHub Actions `verify`: run `50766741696` (integration) and `50766748999` (feature) passed at `7f6354f`; recheck for `0e2a3e8`.
+- GitHub Actions `verify`: runs `50773211306` (integration) and `50773219218` (feature) passed at `a7010b9`.
 
 ## Hourly verification
 - Cron entry (user crontab): `0 * * * * /home/watcher/Desktop/TheCommander/scripts/hourly_verification.sh >> /home/watcher/Desktop/TheCommander/.runtime/hourly/cron.log 2>&1`
@@ -80,7 +80,7 @@ npm --prefix frontend run policies:generate   # after editing docs/policies/*.md
 - VisionPsy: opens **11 January 2027 12:00 UTC**, deadline **17 January 2027 16:00 UTC**.
 
 ## Next exact action
-1. Confirm GitHub Actions `verify` is green for `0e2a3e8` on `integration/thecommander-next` and `feature/patram-document-intelligence`.
+1. Confirm GitHub Actions `verify` is green for the latest docs commit on `integration/thecommander-next` and `feature/patram-document-intelligence`.
 2. With owner authorization: start `patram_runtime` on a GPU host, run `RUN_PATRAM_GPU=1 uv run pytest tests/test_document_patram_live.py`, then the live synthetic evaluation and CORD export evaluation.
 3. With owner authorization and approved plans: deploy `render.yaml`, configure `netzah.tech` using Render-generated DNS values while preserving Zoho records, and execute `docs/testing/PRODUCTION_ACCEPTANCE.md`.
 4. Obtain legal review of `docs/policies/`, publish operator identity/contact, and complete `docs/business/BUSINESS_READINESS.md` blockers B1–B9.
