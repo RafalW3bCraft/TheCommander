@@ -8,7 +8,7 @@
     "engineering/product-stabilization": "18206d6",
     "feature/patram-document-intelligence": "6df7146",
     "feature/visionpsy-visual-operator": "66dad75 (deferred)",
-    "integration/thecommander-next": "d9f5794",
+    "integration/thecommander-next": "fd0dfd2",
     "release/production": "66dad75 (pending promotion)"
   },
   "verification": {
@@ -28,7 +28,13 @@
     "cord_v2": "blocked: dataset not downloaded",
     "render_deployment": "blocked: no Render credentials/authorization",
     "netzah_tech_cutover": "blocked: no DNS/Render authorization; existing Zoho records preserved",
-    "visionpsy": "deferred until 2027-01-11"
+    "visionpsy": "deferred until 2027-01-11",
+    "github_actions": {
+      "status": "success",
+      "integration_run": "50762651318",
+      "feature_run": "50762660253",
+      "duration_seconds": 365
+    }
   },
   "artifacts_sha256": {
     "hackathons/bharatgen/evaluation/fixture-run/metrics.json": "287588b45b96e753bff9f05058a5087ee8f4b1f615a6f2b7c1b48e70b196ed77",

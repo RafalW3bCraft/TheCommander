@@ -9,4 +9,5 @@
 - **241 passed, 7 skipped, 86.50% coverage** in 642.89 seconds.
 - Skips are gated real Docker/gVisor sandbox tests and the gated real Patram GPU test.
 - Ruff, formatting, mypy and secret scan passed.
+- **GitHub Actions `verify` passed** on `integration/thecommander-next` (run 50762651318) and `feature/patram-document-intelligence` (run 50762660253).
 - Evidence: `docs/evidence/test-results.json`.

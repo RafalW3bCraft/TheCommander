@@ -2,7 +2,7 @@
 
 ## Current state
 - Repository: `/home/watcher/Desktop/TheCommander`
-- Working branch: `integration/thecommander-next` (verified feature tip `d9f5794`)
+- Working branch: `integration/thecommander-next` (verified tip `fd0dfd2`; GitHub Actions `verify` passed)
 - Base stabilization commit: `18206d6` on `engineering/product-stabilization`
 - BharatGen feature commits: `6df7146` + evidence `d9f5794` on `feature/patram-document-intelligence`; fast-forwarded to `integration/thecommander-next`
 - Baseline commit: `66dad75` on `main` and `audit/thecommander-baseline`
