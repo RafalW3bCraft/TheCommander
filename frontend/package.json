@@ -2,6 +2,8 @@
   "name": "thecommander-ui",
   "version": "0.2.0",
   "private": true,
+  "author": "RafalW3bCraft",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
