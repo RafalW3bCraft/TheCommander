@@ -92,12 +92,12 @@
     "api_rate_limit_e2e_fix": "Configurable API rate limit; production default remains 300/min, disposable e2e server uses 5000/min.",
     "github_actions": {
       "workflow": "Verify release",
-      "verified_code_commit": "f1b08872decebf2e1799a18c25eaac122eb3ee07",
-      "integration_run": "50788086352",
-      "feature_run": "50788091916",
+      "verified_code_commit": "6f21b1f55790aa2c79dbb685358728d760d0ce10",
+      "integration_run": "50790915402",
+      "feature_run": "50790920763",
       "conclusion": "success",
-      "url": "https://github.com/RafalW3bCraft/TheCommander/actions/runs/50788086352",
-      "note": "CI now also runs the first-time onboarding browser suite; subsequent commits are documentation only."
+      "url": "https://github.com/RafalW3bCraft/TheCommander/actions/runs/50790915402",
+      "note": "CI runs backend suite, Chromium e2e, first-time onboarding e2e, build, audits and secret scan."
     },
     "docker_smoke": {
       "image_build": "success",

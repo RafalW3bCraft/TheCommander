@@ -2,8 +2,8 @@
 
 ## Current state
 - Repository: `/home/watcher/Desktop/TheCommander`
-- Working branch: `integration/thecommander-next` (latest; verified code commit `f1b0887`; GitHub Actions `verify` passed, run `50788086352`)
-- Feature branch: `feature/patram-document-intelligence` (latest; verified code commit `f1b0887`; CI run `50788091916` passed)
+- Working branch: `integration/thecommander-next` (latest; verified code commit `6f21b1f`; GitHub Actions `verify` passed, run `50790915402`)
+- Feature branch: `feature/patram-document-intelligence` (latest; verified code commit `6f21b1f`; CI run `50790920763` passed)
 - Baseline preserved: `main` and `audit/thecommander-baseline` at `66dad75`; `release/production` untouched
 - Base stabilization commit: `18206d6` on `engineering/product-stabilization`
 - Product stabilization: completed and locally verified
@@ -25,13 +25,15 @@
 - Backend: **243 passed, 7 skipped, 87.07% coverage** (599.44 s).
 - Browser: **Chromium 14/14 passed**; **Firefox 14/14 passed**; **first-time onboarding 2/2** (Chromium + Firefox, isolated fresh schema per browser); Policies page checked at 320–1920 px widths.
 - Production Docker image browser smoke: 11 pages, policies, bootstrap, memory reload/re-login persistence and document upload/worker passed with 0 page/server errors (`docs/evidence/docker-browser-smoke.json`).
+- Backup/restore drill: passed against current schema (memory, settings, encrypted connection, migrations, notes archive).
 - Production-mode HTTPS browser smoke: HSTS, CSP, nosniff, no-referrer, no-store, Secure/HttpOnly/SameSite=Strict cookie and HTTPS persistence passed (`docs/evidence/production-https-smoke.json`).
 - WebKit: blocked by missing host libraries `libicu74` and `libjpeg-turbo8`.
 - Ruff, Ruff format, mypy (57 files), secret scan: passed.
 - Frontend format, lint, production build: passed.
 - `npm audit`: 0 vulnerabilities. `pip-audit` main + memory service: no known vulnerabilities (local CPU Torch skipped, not on PyPI).
-- Docker production-image smoke: passed (see `docs/evidence/docker-smoke.txt`).
-- GitHub Actions `verify`: runs `50788086352` (integration) and `50788091916` (feature) passed at `f1b0887` (includes onboarding browser suite).
+- Docker production-image smoke: passed (see `docs/evidence/docker-smoke.txt`); includes browser-driven 11-page journey.
+- Packaged-release clean Compose smoke: blocked on this host (Docker Compose plugin missing); manifest/archive inputs verified and production image built/run directly.
+- GitHub Actions `verify`: runs `50790915402` (integration) and `50790920763` (feature) passed at `6f21b1f` (includes onboarding browser suite).
 
 ## Hourly verification
 - Cron entry (user crontab): `0 * * * * /home/watcher/Desktop/TheCommander/scripts/hourly_verification.sh >> /home/watcher/Desktop/TheCommander/.runtime/hourly/cron.log 2>&1`
