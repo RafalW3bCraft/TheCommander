@@ -164,12 +164,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 31371,
+                  "duration": 20738,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-21T11:07:38.293Z",
+                  "startTime": "2026-12-21T17:13:59.336Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -206,12 +206,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 21436,
+                  "duration": 16149,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-21T11:08:10.959Z",
+                  "startTime": "2026-12-21T17:14:20.835Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -248,12 +248,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 11162,
+                  "duration": 7167,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-21T11:08:32.525Z",
+                  "startTime": "2026-12-21T17:14:37.031Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -264,6 +264,48 @@
           "id": "b074270cade4da53ff13-5cb6269c4d3103d6befd",
           "file": "policies.spec.ts",
           "line": 4,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "projects.spec.ts",
+      "file": "projects.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "disposable project deletion is blocked by retained memory and succeeds when empty",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "firefox",
+              "projectName": "firefox",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6971,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-21T17:14:44.234Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3a2958b1096c5d9a8472-09a3ab0929320a9a2092",
+          "file": "projects.spec.ts",
+          "line": 16,
           "column": 1
         }
       ]
@@ -290,12 +332,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 13650,
+                  "duration": 7512,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-21T11:08:43.757Z",
+                  "startTime": "2026-12-21T17:14:51.245Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -332,12 +374,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 29133,
+                  "duration": 27372,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-21T11:08:57.512Z",
+                  "startTime": "2026-12-21T17:14:58.831Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -366,12 +408,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 16120,
+                  "duration": 9290,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-21T11:09:26.679Z",
+                  "startTime": "2026-12-21T17:15:26.240Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -400,12 +442,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 17654,
+                  "duration": 14976,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-21T11:09:42.835Z",
+                  "startTime": "2026-12-21T17:15:35.559Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -434,12 +476,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 17897,
+                  "duration": 11914,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-21T11:10:00.520Z",
+                  "startTime": "2026-12-21T17:15:50.579Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -449,7 +491,7 @@
           ],
           "id": "26aa48cee8983222f549-78bde96d094050598019",
           "file": "workflows.spec.ts",
-          "line": 294,
+          "line": 299,
           "column": 1
         },
         {
@@ -468,12 +510,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4398,
+                  "duration": 4241,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-21T11:10:18.446Z",
+                  "startTime": "2026-12-21T17:16:02.516Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -483,7 +525,7 @@
           ],
           "id": "26aa48cee8983222f549-6a491506782f48e299f2",
           "file": "workflows.spec.ts",
-          "line": 479,
+          "line": 484,
           "column": 1
         },
         {
@@ -502,12 +544,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 8238,
+                  "duration": 6928,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-21T11:10:22.874Z",
+                  "startTime": "2026-12-21T17:16:06.793Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -517,7 +559,7 @@
           ],
           "id": "26aa48cee8983222f549-0f78d7b25791226170c0",
           "file": "workflows.spec.ts",
-          "line": 560,
+          "line": 565,
           "column": 1
         },
         {
@@ -536,12 +578,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 14257,
+                  "duration": 9257,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-21T11:10:31.153Z",
+                  "startTime": "2026-12-21T17:16:13.745Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -551,7 +593,7 @@
           ],
           "id": "26aa48cee8983222f549-24557d4a08d8bb593bb6",
           "file": "workflows.spec.ts",
-          "line": 599,
+          "line": 604,
           "column": 1
         }
       ]
@@ -578,12 +620,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 8718,
+                  "duration": 5452,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-21T11:10:45.503Z",
+                  "startTime": "2026-12-21T17:16:23.049Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -612,12 +654,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 10676,
+                  "duration": 8815,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-21T11:10:54.315Z",
+                  "startTime": "2026-12-21T17:16:28.538Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -646,12 +688,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 5230,
+                  "duration": 4906,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-21T11:11:05.023Z",
+                  "startTime": "2026-12-21T17:16:37.393Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -669,9 +711,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-21T11:07:30.245Z",
-    "duration": 220520.829,
-    "expected": 14,
+    "startTime": "2026-12-21T17:13:55.227Z",
+    "duration": 167520.96300000002,
+    "expected": 15,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0
