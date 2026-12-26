@@ -11,13 +11,15 @@ from __future__ import annotations
 
 import base64
 import binascii
+import hmac
 import io
 import os
+import re
 import threading
 from typing import Any
 
 import torch
-from fastapi import FastAPI
+from fastapi import FastAPI, Header, HTTPException
 from PIL import Image
 from pydantic import BaseModel, Field
 from transformers import AutoModelForImageTextToText, AutoProcessor
@@ -48,7 +50,7 @@ def _load() -> tuple[Any, Any]:
     global _processor, _model
     if _model is not None and _processor is not None:
         return _processor, _model
-    if not MODEL_REVISION:
+    if not re.fullmatch(r"[0-9a-f]{40}", MODEL_REVISION):
         raise RuntimeError("PATRAM_MODEL_REVISION must pin the exact Hugging Face revision")
     if not torch.cuda.is_available():
         raise RuntimeError("Patram 1.5 requires an authorized CUDA GPU")
@@ -75,7 +77,9 @@ def _load() -> tuple[Any, Any]:
 @app.get("/health")
 def health():
     return {
-        "status": "ready" if torch.cuda.is_available() else "no_gpu",
+        "status": ("ready" if _model is not None else "cold")
+        if torch.cuda.is_available()
+        else "no_gpu",
         "model_id": MODEL_ID,
         "model_revision": MODEL_REVISION,
         "cuda": torch.cuda.is_available(),
@@ -84,19 +88,27 @@ def health():
 
 
 @app.post("/read")
-def read_document(request: ReadRequest):
+def read_document(request: ReadRequest, authorization: str = Header(default="")):
+    key = os.environ.get("PATRAM_API_KEY", "")
+    if not key or not hmac.compare_digest(authorization.encode(), f"Bearer {key}".encode()):
+        raise HTTPException(status_code=401, detail="Runtime authentication required")
     try:
         raw = base64.b64decode(request.image_base64, validate=True)
     except (binascii.Error, ValueError):
-        raise RuntimeError("Invalid image_base64") from None
+        raise HTTPException(422, "Invalid image_base64") from None
     if not raw or len(raw) > MAX_IMAGE_BYTES:
-        raise RuntimeError("Image size is outside the allowed range")
+        raise HTTPException(413, "Image size is outside the allowed range")
     if request.model != MODEL_ID:
-        raise RuntimeError("Served model does not match the requested model")
-    if MODEL_REVISION and request.revision and request.revision != MODEL_REVISION:
-        raise RuntimeError("Served model revision does not match the requested revision")
-    image = Image.open(io.BytesIO(raw)).convert("RGB")
-    processor, model = _load()
+        raise HTTPException(409, "Unexpected model")
+    if request.revision != MODEL_REVISION:
+        raise HTTPException(409, "Unexpected revision")
+    try:
+        with Image.open(io.BytesIO(raw), formats=("PNG", "JPEG")) as source:
+            if source.width * source.height > 25_000_000:
+                raise HTTPException(413, "Image exceeds pixel limit")
+            image = source.convert("RGB")
+    except (OSError, ValueError, Image.DecompressionBombError):
+        raise HTTPException(422, "Invalid image") from None
     messages = [
         {
             "role": "user",
@@ -107,6 +119,7 @@ def read_document(request: ReadRequest):
         }
     ]
     with _lock, torch.inference_mode():
+        processor, model = _load()
         inputs = processor.apply_chat_template(
             messages,
             add_generation_prompt=True,

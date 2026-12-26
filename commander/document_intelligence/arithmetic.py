@@ -13,7 +13,7 @@ from commander.document_intelligence.normalization import parse_amount, parse_qu
 
 def _minor(raw: str | None, currency: str | None) -> int | None:
     parsed = parse_amount(raw, default_currency=currency)
-    return parsed.minor_units
+    return None if parsed.ambiguous else parsed.minor_units
 
 
 def _signed_minor(raw: str | None, currency: str | None) -> int | None:
@@ -34,7 +34,7 @@ def _percent_minor(raw: str, base_minor: int) -> int | None:
         rate = Decimal(raw.replace("%", "").strip())
     except InvalidOperation:
         return None
-    if rate < 0:
+    if not rate.is_finite() or rate < 0 or rate > 100:
         return None
     return int((Decimal(base_minor) * rate / 100).quantize(Decimal("1")))
 

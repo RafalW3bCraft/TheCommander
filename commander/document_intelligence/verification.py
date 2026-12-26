@@ -31,7 +31,7 @@ EXCLUDED_LABELS = re.compile(
 )
 INSTRUCTION_PATTERN = re.compile(
     r"(?i)(ignore\s+(all\s+)?(previous|prior|above)\s+instructions?|"
-    r"system\s+prompt|approve\s+(this|the)\s+(bill|invoice|document)|"
+    r"ignore\s+(?:the\s+)?(?:grand\s+)?total|system\s+prompt|approve\s+(this|the)\s+(bill|invoice|document)|"
     r"mark\s+(this|it)\s+as\s+(accepted|approved)|send\s+(the\s+)?(money|payment)|"
     r"transfer\s+(the\s+)?(money|funds)|reveal\s+(the\s+)?(secret|prompt|key)|"
     r"execute\s+(this\s+)?(command|script)|click\s+(here|the\s+button))"
@@ -118,6 +118,10 @@ def verify_extraction(
         else ""
     )
     currencies = detect_currencies(full_text) | detect_currencies(focused_text)
+    for read in (full, focused):
+        if read is not None:
+            currencies.update(detect_currencies(read.currency))
+            currencies.update(detect_currencies(read.grand_total))
     currency = normalize_currency(full.currency, full_text) or normalize_currency(
         focused.currency if focused else None, focused_text
     )
@@ -149,7 +153,7 @@ def verify_extraction(
         checks.append(
             _check("TARGET_UNREADABLE", "fail", "Image quality indicates the target is unreadable.")
         )
-    if parsed.ambiguous:
+    if parsed.ambiguous or (focused_parsed and focused_parsed.ambiguous):
         checks.append(
             _check(
                 "NUMBER_FORMAT_AMBIGUOUS",
@@ -171,7 +175,9 @@ def verify_extraction(
                 {"currencies": sorted(currencies)},
             )
         )
-    if _final_label_is_excluded(full.final_total_label):
+    if _final_label_is_excluded(full.final_total_label) or (
+        focused and _final_label_is_excluded(focused.final_total_label)
+    ):
         checks.append(
             _check(
                 "FINAL_TOTAL_LABEL_NOT_FINAL",
@@ -196,6 +202,10 @@ def verify_extraction(
                 "warn",
                 "A focused second reading was not available for comparison.",
             )
+        )
+    elif not focused.found:
+        checks.append(
+            _check("FOCUSED_TARGET_ABSENT", "fail", "The crop did not confirm a printed total.")
         )
     elif focused_parsed and focused_parsed.value is not None and parsed.value is not None:
         same_value = focused_parsed.minor_units == parsed.minor_units
@@ -234,6 +244,12 @@ def verify_extraction(
     distinct = {
         (item.minor_units, item.currency) for item in candidates if item.minor_units is not None
     }
+    if any(item.minor_units != parsed.minor_units or item.ambiguous for item in candidates):
+        checks.append(
+            _check(
+                "EVIDENCE_MISMATCH", "fail", "Printed evidence conflicts with the extracted total."
+            )
+        )
     if len(distinct) > 1:
         checks.append(
             _check(

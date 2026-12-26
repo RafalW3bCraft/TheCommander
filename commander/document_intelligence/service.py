@@ -209,8 +209,14 @@ def review(db, owner, job_id, data: DocumentReviewInput) -> DocumentDetailView:
                 data.corrected_value,
                 default_currency=data.corrected_currency or decision["currency"],
             )
-            if parsed.value is None:
-                raise DomainError("Corrected value must be a valid non-negative amount", 422)
+            if parsed.value is None or parsed.ambiguous:
+                raise DomainError("Use an unambiguous amount, for example 1250.00", 422)
+            if data.corrected_currency and (
+                not normalize_currency(data.corrected_currency)
+                or normalize_currency(data.corrected_currency)
+                != normalize_currency(parsed.currency)
+            ):
+                raise DomainError("Enter a supported currency matching the amount", 422)
             corrected = str(parsed.value)
             corrected_currency = normalize_currency(data.corrected_currency) or parsed.currency
         conn.execute(

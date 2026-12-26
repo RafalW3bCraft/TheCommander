@@ -137,8 +137,11 @@ export function DocumentsPage() {
       .map((job) => job.processing_ms)
       .filter((value): value is number => typeof value === "number")
       .sort((a, b) => a - b);
+    const middle = Math.floor(durations.length / 2);
     const median = durations.length
-      ? durations[Math.floor(durations.length / 2)]
+      ? (durations[middle] +
+          durations[Math.floor((durations.length - 1) / 2)]) /
+        2
       : null;
     return {
       processed: succeeded.length,
@@ -154,7 +157,9 @@ export function DocumentsPage() {
   }, [jobs]);
 
   const visibleJobs = filter
-    ? jobs.filter((job) => job.status === filter)
+    ? jobs.filter(
+        (job) => job.status === filter || job.decision_status === filter,
+      )
     : jobs;
   const latestDecision = selected?.decisions.at(-1);
   const latestReview = selected?.reviews.find(
@@ -163,12 +168,15 @@ export function DocumentsPage() {
 
   return (
     <div className="documents-workspace">
-      <p className="eyebrow">BHARATGEN · TRACK 3 · ZERO SILENT ERRORS</p>
-      <p>
-        Read supplier bills with Patram 1.5, verify every printed final total,
-        and route each answer to ACCEPT, REVIEW or ABSTAIN. Document text is
-        treated as untrusted data and never authorizes an external action.
-      </p>
+      <section className="bill-intro" aria-labelledby="bill-title">
+        <p className="eyebrow">BHARATGEN / PATRAM 1.5</p>
+        <h2 id="bill-title">Check a bill before you record it</h2>
+        <p>
+          Choose a project and upload a receipt. Compare its printed total with
+          the two readings before using the result.
+        </p>
+        <a href="#bill-upload">Choose a receipt ↓</a>
+      </section>
 
       <div className="sandbox-health" role="status">
         {!status
@@ -212,6 +220,10 @@ export function DocumentsPage() {
 
       <section className="card">
         <h2>Document Intelligence dashboard</h2>
+        <p>
+          Accepted totals passed the checks. Review flagged bills against the
+          original. For an abstention, try a clearer scan or verify manually.
+        </p>
         <dl className="document-stats">
           <div>
             <dt>Processed</dt>
@@ -246,8 +258,12 @@ export function DocumentsPage() {
         </p>
       </section>
 
-      <section className="card">
+      <section className="card" id="bill-upload" tabIndex={-1}>
         <h2>Upload a bill or receipt</h2>
+        <p className="muted">
+          For this demo, use synthetic or public examples only. Keep personal
+          IDs, bank details and medical records out of uploads.
+        </p>
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -266,6 +282,12 @@ export function DocumentsPage() {
               form.append("file", file);
               const job = await apiUpload<DocumentJob>("/documents", form);
               setFile(null);
+              setReviewNote("");
+              setCorrectedValue("");
+              setCorrectedCurrency("INR");
+              setZoom(1);
+              setPageNumber(1);
+              setFilter("");
               formElement.reset();
               setNotice("Document queued for Patram verification.");
               await refresh();
@@ -277,8 +299,18 @@ export function DocumentsPage() {
             Project
             <select
               aria-label="Document project"
+              disabled={busy}
               value={project}
               onChange={(event) => {
+                refreshVersion.current += 1;
+                selectionVersion.current += 1;
+                setFile(null);
+                setCorrectedValue("");
+                setCorrectedCurrency("INR");
+                setReviewNote("");
+                setNotice("");
+                setFilter("");
+                setZoom(1);
                 setProject(event.target.value);
                 setSelected(null);
                 setJobs([]);
@@ -297,6 +329,8 @@ export function DocumentsPage() {
             Document (PNG, JPEG or PDF)
             <input
               type="file"
+              key={project}
+              disabled={busy}
               accept="image/png,image/jpeg,application/pdf,.png,.jpg,.jpeg,.pdf"
               onChange={(event) => setFile(event.target.files?.[0] ?? null)}
               required
@@ -326,6 +360,9 @@ export function DocumentsPage() {
                 onChange={(event) => setFilter(event.target.value)}
               >
                 <option value="">All statuses</option>
+                <option value="REVIEW">Needs review</option>
+                <option value="ACCEPT">Accepted</option>
+                <option value="ABSTAIN">Abstained</option>
                 <option value="queued">Queued</option>
                 <option value="running">Running</option>
                 <option value="succeeded">Completed</option>
@@ -334,7 +371,13 @@ export function DocumentsPage() {
               </select>
             </label>
           </div>
-          {!visibleJobs.length && <p>No documents in this project yet.</p>}
+          {!visibleJobs.length && (
+            <p>
+              {filter
+                ? "No documents match this filter."
+                : "No documents in this project yet."}
+            </p>
+          )}
           {visibleJobs.map((job) => (
             <button
               key={job.id}
@@ -346,6 +389,7 @@ export function DocumentsPage() {
                 void runAction(async () => {
                   selectionVersion.current += 1;
                   setZoom(1);
+                  setCorrectedCurrency(job.decision_currency ?? "INR");
                   setPageNumber(1);
                   setCorrectedValue("");
                   setReviewNote("");

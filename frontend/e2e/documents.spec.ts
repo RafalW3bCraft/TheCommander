@@ -84,6 +84,13 @@ test("documents upload, verify, review, correct and export", async ({
     .filter({ hasText: "inconsistent_bill.png" })
     .first();
   await expect(reviewRow).toContainText("REVIEW", { timeout: 20000 });
+  const filter = page.getByLabel("Filter documents");
+  await filter.selectOption("REVIEW");
+  await expect(reviewRow).toBeVisible();
+  await expect(
+    page.getByRole("button").filter({ hasText: "clean_bill.png" }),
+  ).toHaveCount(0);
+  await filter.selectOption("");
   await reviewRow.click();
   await expect(page.getByText(/tax amounts disagree/i).first()).toBeVisible();
 

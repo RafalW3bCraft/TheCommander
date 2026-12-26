@@ -100,6 +100,11 @@ class PatramHTTPAdapter:
             raise DomainError(
                 "Patram runtime returned malformed JSON", 502, "patram_malformed"
             ) from None
+        if isinstance(data, dict) and (
+            data.get("model", self.model_id) != self.model_id
+            or data.get("revision", self.model_revision) != self.model_revision
+        ):
+            raise DomainError("Unexpected Patram model or revision", 502, "patram_malformed")
         if self.adapter_kind == "patram_vllm":
             try:
                 raw = data["choices"][0]["message"]["content"]

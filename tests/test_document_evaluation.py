@@ -29,13 +29,13 @@ def test_metrics_report_coverage_and_accuracy_together():
         "B_focused_reread",
         "C_commander_verified",
     }
-    for summary in metrics.values():
+    for name, summary in metrics.items():
         assert summary["total"] == 60
         assert summary["accepted"] + summary["review_count"] + summary["abstain_count"] == 60
         assert summary["incorrect_accept_rate"] is not None
         assert summary["accepted_coverage"] is not None
         assert summary["missing_answer_detected"] == 10
-        assert summary["model_calls"] == 120
+        assert summary["model_calls"] == (60 if name == "A_raw_single_pass" else 120)
     assert metrics["C_commander_verified"]["accepted_coverage"] < 1
     assert metrics["C_commander_verified"]["accepted_accuracy"] == 1.0
 

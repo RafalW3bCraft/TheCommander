@@ -1,22 +1,22 @@
 :root {
   color-scheme: dark;
-  --text: #e6e8eb;
-  --muted: #abb2bd;
-  --canvas: #15171b;
-  --surface: #1e2127;
-  --surface-alt: #252930;
-  --border: #3a404b;
-  --border-strong: #737e8d;
-  --accent: #d2d8e1;
-  --accent-contrast: #1b2028;
-  --selection: #383f4a;
-  --focus: #a9cbff;
+  --text: #f8f5ff;
+  --muted: #c4bad6;
+  --canvas: #070609;
+  --surface: #100e16;
+  --surface-alt: #191420;
+  --border: #41364e;
+  --border-strong: #9483ab;
+  --accent: #61ffad;
+  --accent-contrast: #06130d;
+  --selection: #392153;
+  --focus: #d09aff;
   --danger: #ffb3ab;
   --danger-bg: #402a2c;
   --warning: #f5d293;
   --warning-bg: #3d3525;
-  --success: #b6d9be;
-  --success-bg: #253a30;
+  --success: #71ffb8;
+  --success-bg: #103926;
   font-family:
     Inter,
     ui-sans-serif,
@@ -904,4 +904,56 @@ button:disabled {
     padding: 0.4rem 0.55rem;
     font-size: 0.82rem;
   }
+}
+
+:root:not([data-theme="light"]) .brand {
+  color: var(--focus);
+}
+nav button[aria-current="page"] {
+  box-shadow: inset 3px 0 var(--accent);
+}
+.bill-intro {
+  padding: clamp(1rem, 4vw, 2.1rem);
+  border: 1px solid var(--border-strong);
+  border-radius: 1rem;
+  background: linear-gradient(115deg, var(--selection), var(--surface) 85%);
+  overflow-wrap: anywhere;
+}
+.bill-intro .eyebrow {
+  color: var(--focus);
+  letter-spacing: 0.14em;
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+.bill-intro h2 {
+  max-width: 24ch;
+  font-size: clamp(1.55rem, 4vw, 2.35rem);
+  line-height: 1.14;
+}
+.bill-intro p {
+  max-width: 58ch;
+}
+.bill-intro a {
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+#bill-upload {
+  scroll-margin-top: 1.25rem;
+}
+.documents-workspace .sandbox-health {
+  overflow-wrap: anywhere;
+}
+.documents-workspace .document-stats dd {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.document-stats div:nth-child(2) dd {
+  color: var(--success);
+}
+.document-stats div:nth-child(3) dd {
+  color: var(--warning);
+}
+.documents-workspace input[type="file"] {
+  max-width: 100%;
+  min-width: 0;
 }

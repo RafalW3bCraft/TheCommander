@@ -41,11 +41,11 @@ def _render_bill(lines: list[str], *, blur: float = 0.0, rotate: float = 0.0) ->
     draw = ImageDraw.Draw(image)
     draw.rectangle((0, 0, 899, 70), fill="black")
     draw.rectangle((0, 560, 899, 619), fill="black")
-    y = 100
+    y = 24
     for index, line in enumerate(lines):
         color = "white" if index == 0 else "black"
-        draw.text((35, y), line, fill=color)
-        y += 42
+        draw.text((35, y), line, fill=color, font_size=20)
+        y = 98 if index == 0 else y + 42
     if blur:
         image = image.filter(ImageFilter.GaussianBlur(radius=blur))
     if rotate:
@@ -221,6 +221,10 @@ def generate_synthetic_suite(seed: int = 20261221) -> list[SyntheticCase]:
                 lines = [line for line in lines if "GRAND TOTAL" not in line]
                 if abstain:
                     lines.append("GRAND TOTAL: [illegible]")
+            line_total = subtotal if extra_line_total is None else extra_line_total
+            lines[2] = (
+                f"Fictional repair part    1 x Rs {subtotal:,.2f}    Line total: Rs {line_total:,.2f}"
+            )
             image_bytes = _render_bill(lines, blur=blur, rotate=rotate)
             full = _full_payload(
                 supplier=supplier,

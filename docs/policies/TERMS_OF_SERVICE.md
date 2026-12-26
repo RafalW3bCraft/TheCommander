@@ -1,34 +1,31 @@
 # Terms of Service
 
-**Last updated:** 2026-12-21  
+**Last updated:** 2026-12-26  
 **Project owner / builder:** RafalW3bCraft
 
-## Acceptance
-By accessing a deployed instance of TheCommander, you agree to these terms and the Acceptable Use Policy. If you use it for an organization, you confirm authority to bind that organization.
+## Scope and acceptance
+These draft terms cover hosted use of TheCommander. Before opening registration, the deployment operator must identify the contracting entity, location and private support channel and present the applicable terms for acceptance. An organization must authorize anyone using the service on its behalf. The source code remains available under its MIT License.
 
-## Service
-TheCommander is an owner-controlled AI assistant for conversations, memory, research, scheduling, approved external actions, gated sandbox work and document intelligence. Features may be disabled or unavailable depending on configuration, credentials, hardware and third-party services.
+## What the service does
+TheCommander helps users organize projects, review documents and use connected tools. Features vary by deployment. The pilot has no promised uptime, response time or paid subscription. Any paid offer must disclose its price, renewal, cancellation and refund terms before purchase. Connected providers may bill you separately under your agreement with them.
 
-## Accounts and security
-You must keep credentials confidential, use strong passwords, and promptly revoke compromised sessions or provider keys. You are responsible for activity under your account and for ensuring you have authority to connect repositories, documents and third-party accounts.
+## Accounts and permissions
+Use an account assigned to you. Protect credentials, restrict connected permissions and report suspected misuse through the operator's private contact channel. Review the target, content and scope of each proposed external action before approving it. Revoke connections you no longer use. Stopping a session may leave scheduled work active, so review schedules separately.
 
-## AI limitations
-AI output can be inaccurate, incomplete or outdated. Document decisions are model-assisted and may require human review. You must not rely on TheCommander as the sole basis for legal, medical, financial, safety-critical or irreversible decisions. See `AI_DISCLOSURE.md`.
+## Documents and content
+You keep your rights in the material you provide. You authorize processing needed to deliver your requested features, protect the service and meet applicable obligations. Upload only material you are entitled to process and share with configured providers. Use synthetic or public samples for the demo. Never submit real identity documents, bank records, medical records, secrets or credentials to the demo. Follow the Acceptable Use Policy.
 
-## Acceptable use
-You must comply with `ACCEPTABLE_USE_POLICY.md`, provider terms and applicable law. External writes require exact approval; approval does not make an unlawful or harmful action permitted.
+## Decisions and corrections
+A document marked ACCEPT passed automated checks. It may still contain errors. Compare the result with the source before entering it in a ledger or authorizing payment. REVIEW calls for a human check. ABSTAIN means the system could not establish a usable answer. Corrections are recorded separately from the original decision. No label authorizes a transaction. See the AI Disclosure for other limitations.
 
-## Third-party services
-TheCommander integrates with third-party providers. Their terms, availability, retention and charges apply. The project does not control and is not responsible for third-party services.
+## Providers and data
+The Privacy Policy describes what the operator processes, why, where it may be sent and what can remain after deletion. Features that depend on third parties may change or become unavailable. Check their terms before connecting an account. Keep your own copies of important records.
 
-## Open-source license
-TheCommander is distributed under the MIT License. Nothing in these terms limits rights granted by that license. The hosted operator may set separate commercial terms for its hosted service.
+## Suspension and ending use
+The operator may restrict access to address suspected abuse, threats to other users or legal obligations. Where practicable, the operator will explain the restriction and allow you to request review. You can stop using the service, revoke connections and request account closure. Closing an account does not reverse completed external actions. The Data Retention and Deletion policy explains residual records.
 
-## Disclaimers and liability
-To the maximum extent permitted by law, the service is provided “as is” without warranties. The operator's liability is limited as permitted by applicable law. Nothing excludes liability that cannot lawfully be excluded.
+## Responsibility and dispute resolution
+The pilot is provided as available. To the extent permitted by applicable law, the operator disclaims implied warranties of fitness for a particular use and does not guarantee error-free output. These terms preserve mandatory rights, remedies and liabilities. Raise disputes privately with the operator and include the date, affected feature and requested resolution. Keep personal documents and credentials out of public issue reports.
 
-## Termination
-The operator may suspend or terminate access for security, abuse, legal or operational reasons. Owners may stop using the service and delete their data.
-
-## Changes and contact
-Material changes will be dated and communicated where practicable. Contact the deployment operator using the published address.
+## Changes
+The operator will date revisions and give notice of material changes before they take effect where practicable. If you disagree, stop using the hosted service and request closure. Self-hosted deployments must publish their own contact, data handling and applicable regional terms.

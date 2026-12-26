@@ -17,6 +17,8 @@ Use `patram_runtime/server.py` on a private GPU host or an authorized vLLM serve
 - `DOCUMENT_ADAPTER=patram_vllm` with `PATRAM_BASE_URL=http://127.0.0.1:<port>/v1`.
 - Pin `PATRAM_MODEL_REVISION` to the exact commit SHA.
 
+The private Transformers runtime requires the same PATRAM_API_KEY on the GPU host and every calling worker or evaluation process. Inject it through a secret store. Keep requests on loopback or behind private HTTPS. The health endpoint reports cold until the first successful model load.
+
 Never enable `DOCUMENT_ADAPTER=test_double` in production. The application factory refuses it when `PRODUCTION=true`.
 
 ## Verification status

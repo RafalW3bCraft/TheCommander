@@ -18,6 +18,7 @@ Torch or the 7B weights.
 
 ```sh
 cd patram_runtime
+# Set PATRAM_API_KEY from the secret store on both runtime and client.
 export HF_TOKEN=...                     # never commit this value
 export PATRAM_MODEL_REVISION=...        # exact commit SHA
 export PATRAM_LOCAL_FILES_ONLY=0        # set 1 after pre-downloading

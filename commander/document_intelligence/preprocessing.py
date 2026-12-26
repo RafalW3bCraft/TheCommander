@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import math
 import re
 from dataclasses import dataclass
 
@@ -48,9 +49,15 @@ def sanitize_filename(name: str) -> str:
 def _validate_image(data: bytes, max_pixels: int) -> tuple[Image.Image, int, int]:
     try:
         image = Image.open(io.BytesIO(data))
+        if image.width * image.height > max_pixels:
+            raise DomainError(
+                "The image dimensions exceed the allowed limit", 413, "file_too_large"
+            )
         image.verify()
         image = Image.open(io.BytesIO(data))
         image.load()
+    except DomainError:
+        raise
     except Exception:
         raise DomainError(
             "The uploaded image is corrupted or unsupported", 422, "invalid_file"
@@ -89,6 +96,10 @@ def _render_pdf(data: bytes, max_pages: int, max_pixels: int) -> list[PageImage]
                 width, height = page.get_size()
                 scale = min(2.0, (max_pixels / max(1, width * height)) ** 0.5)
                 scale = max(0.5, scale)
+                if math.ceil(width * scale) * math.ceil(height * scale) > max_pixels:
+                    raise DomainError(
+                        "Rendered PDF page exceeds the pixel limit", 413, "file_too_large"
+                    )
                 bitmap = page.render(scale=scale)
                 try:
                     image = bitmap.to_pil().convert("RGB")

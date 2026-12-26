@@ -9,6 +9,7 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from commander.document_intelligence.contracts import ParsedAmount
 
 CURRENCY_PATTERNS = {
+    "IDR": re.compile(r"(?:\bIDR\b|\bRp\.?(?=\s|\d|$)|\brupiah\b)", re.IGNORECASE),
     "INR": re.compile(r"(?:₹|\bINR\b|\bRs\.?\b|\brupees?\b)", re.IGNORECASE),
     "USD": re.compile(r"(?:\$|\bUSD\b|\bdollars?\b)", re.IGNORECASE),
     "EUR": re.compile(r"(?:€|\bEUR\b|\beuros?\b)", re.IGNORECASE),
@@ -43,6 +44,7 @@ def _strip_number(raw: str) -> tuple[str, bool]:
     tokens = re.findall(r"-?\d[\d,.\s]*\d|-?\d", cleaned)
     if not tokens:
         return "", False
+    negative = negative or bool(re.search(r"\d\s+\d", tokens[0]))
     token = tokens[0].replace(" ", "")
     if len(tokens) > 1:
         return token, True
@@ -97,14 +99,18 @@ def parse_amount(raw: str | None, *, default_currency: str | None = None) -> Par
     if raw is None or not str(raw).strip():
         return ParsedAmount(raw=raw)
     text = str(raw).strip()
+    currency = normalize_currency(text) or default_currency
     token, extra_flag = _strip_number(text)
+    if len(token) > 26:
+        return ParsedAmount(raw=text, reason="Amount exceeds supported precision")
+    if currency == "IDR" and re.fullmatch(r"\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?", token):
+        token = token.replace(".", "").replace(",", ".")
     if not token:
         return ParsedAmount(raw=text, reason="No numeric amount found")
     ambiguous = _separator_is_ambiguous(token) or extra_flag
     value = _to_decimal(token)
     if value is None or value < 0:
         return ParsedAmount(raw=text, ambiguous=ambiguous, reason="Invalid or negative amount")
-    currency = normalize_currency(text) or default_currency
     minor = int((value * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
     return ParsedAmount(
         raw=text,

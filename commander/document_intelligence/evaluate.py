@@ -64,10 +64,10 @@ def _sha256(data: bytes) -> str:
 
 
 def _normalized_value(result: PatramResult | None, currency: str | None = None):
-    if result is None or result.parsed is None:
+    if result is None or result.parsed is None or result.parsed.abstain or not result.parsed.found:
         return None, currency, None
     parsed = parse_amount(
-        result.parsed.grand_total, default_currency=currency or result.parsed.currency
+        result.parsed.grand_total, default_currency=result.parsed.currency or currency
     )
     return parsed.value, parsed.currency, parsed.minor_units
 
@@ -192,7 +192,7 @@ def evaluate_cases(cases: list[EvalCase], adapter_kind: str, adapter: PatramAdap
             if not labeled:
                 normalized_correct = False
             elif gt is None:
-                normalized_correct = value is None
+                normalized_correct = prediction["status"] == "ABSTAIN"
             elif value is not None:
                 try:
                     normalized_correct = Decimal(value) == gt
@@ -202,7 +202,7 @@ def evaluate_cases(cases: list[EvalCase], adapter_kind: str, adapter: PatramAdap
                 not labeled
                 or gt is None
                 or not case.ground_truth_currency
-                or prediction.get("currency") in (None, case.ground_truth_currency)
+                or prediction.get("currency") == case.ground_truth_currency
             )
             accepted = prediction["status"] == "ACCEPT"
             rows.append(
@@ -227,8 +227,9 @@ def evaluate_cases(cases: list[EvalCase], adapter_kind: str, adapter: PatramAdap
                     "missing_detected": labeled
                     and gt is None
                     and prediction["status"] == "ABSTAIN",
-                    "latency_ms": full.latency_ms + focused.latency_ms,
-                    "model_calls": 2,
+                    "latency_ms": full.latency_ms
+                    + (0 if baseline == "A_raw_single_pass" else focused.latency_ms),
+                    "model_calls": 1 if baseline == "A_raw_single_pass" else 2,
                     "adapter_kind": full.adapter_kind,
                     "model_id": full.model_id,
                     "model_revision": full.model_revision,
@@ -249,7 +250,7 @@ def _summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
     incorrect_accept = [row for row in accepted_labeled if row["incorrect_accept"]]
     latencies = [row["latency_ms"] for row in rows]
     ordered = sorted(latencies)
-    p95 = ordered[min(len(ordered) - 1, int(len(ordered) * 0.95))] if ordered else 0
+    p95 = ordered[min(len(ordered) - 1, (95 * len(ordered) - 1) // 100)] if ordered else 0
     return {
         "total": total,
         "labeled_total": len(labeled),
@@ -289,6 +290,10 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
     for baseline in sorted({row["baseline"] for row in rows}):
         selected = [row for row in rows if row["baseline"] == baseline]
         summary = _summary(selected)
+        summary["per_split"] = {
+            split: _summary([row for row in selected if row["split"] == split])
+            for split in sorted({row["split"] for row in selected})
+        }
         summary["per_category"] = {
             category: _summary([row for row in selected if row["category"] == category])
             for category in sorted({row["category"] for row in selected})
@@ -370,6 +375,22 @@ def _report(metrics: dict[str, Any], env: dict[str, Any], adapter_kind: str) -> 
             f"| {name} | {data['accepted_accuracy']} | {data['accepted_coverage']} | "
             f"{data['incorrect_accept_count']} | {data['review_rate']} | {data['abstain_rate']} |"
         )
+    lines.extend(
+        [
+            "",
+            "## Results by split",
+            "",
+            "| Split | Method | Cases | Accepted | Correct accepts | Incorrect accepts | Review | Abstain | Reads |",
+            "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+        ]
+    )
+    for name, data in metrics.items():
+        for split, group in data["per_split"].items():
+            lines.append(
+                f"| {split} | {name} | {group['total']} | {group['accepted']} | "
+                f"{group['accepted_correct']} | {group['incorrect_accept_count']} | "
+                f"{group['review_count']} | {group['abstain_count']} | {group['model_calls']} |"
+            )
     if any(data.get("unlabeled_count") for data in metrics.values()):
         lines.extend(
             [
@@ -444,6 +465,8 @@ def load_cord_cases(cord_root: Path, limit: int | None = None) -> list[EvalCase]
             "CORD v2 is not bundled. Export the test split to test.json with image paths and ground_truth, "
             "then pass --cord-root. Report Indonesian receipt results separately."
         )
+    if not source.resolve().is_relative_to(cord_root.resolve()):
+        raise SystemExit("CORD manifest outside export directory")
     raw = json.loads(source.read_text())
     entries = raw if isinstance(raw, list) else raw.get("data", [])
     cases: list[EvalCase] = []
@@ -464,17 +487,19 @@ def load_cord_cases(cord_root: Path, limit: int | None = None) -> list[EvalCase]
         if total is None:
             continue
         total_text = str(total).strip()
-        if "." in total_text and len(total_text.rsplit(".", 1)[1]) == 3:
-            total_text = total_text.replace(".", "")
         amount = parse_amount(total_text, default_currency="IDR").value
         image_ref = entry.get("image_path") or entry.get("image") or entry.get("file_name")
         if not image_ref:
             continue
+        if amount is None:
+            raise SystemExit(f"Invalid CORD amount at entry {index}")
         image_path = Path(image_ref)
         if not image_path.is_absolute():
-            image_path = cord_root / image_path
+            image_path = source.parent / image_path
+        if not image_path.resolve().is_relative_to(cord_root.resolve()):
+            raise SystemExit("CORD image path outside export directory")
         if not image_path.is_file():
-            continue
+            raise SystemExit(f"Missing CORD image at entry {index}")
         data = image_path.read_bytes()
         cases.append(
             EvalCase(
@@ -506,9 +531,9 @@ def _parse_label(value: Any, name: str) -> tuple[Decimal | None, str | None]:
     if not isinstance(amount_value, str):
         raise SystemExit(f"Invalid label for {name}: expected amount string/number, object or null")
     parsed = parse_amount(amount_value, default_currency=currency)
-    if parsed.value is None:
+    if parsed.value is None or parsed.ambiguous:
         raise SystemExit(f"Invalid amount label for {name}: {amount_value!r}")
-    return parsed.value, (currency or parsed.currency)
+    return parsed.value, (str(currency).upper() if currency else parsed.currency)
 
 
 def load_directory_cases(
@@ -525,7 +550,9 @@ def load_directory_cases(
         labels = raw_labels
     supported = {".png", ".jpg", ".jpeg", ".pdf"}
     files = sorted(
-        path for path in input_dir.iterdir() if path.is_file() and path.suffix.lower() in supported
+        path
+        for path in input_dir.iterdir()
+        if not path.is_symlink() and path.is_file() and path.suffix.lower() in supported
     )
     cases: list[EvalCase] = []
     for index, path in enumerate(files):
@@ -608,6 +635,10 @@ def main(argv: list[str] | None = None):
     parser.add_argument("--seed", type=int, default=20261221)
     args = parser.parse_args(argv)
 
+    if args.limit is not None and args.limit < 1:
+        parser.error("limit must be positive")
+    if args.suite == "all" and args.limit:
+        parser.error("run each suite separately when using --limit")
     adapter_kind = "test_double" if args.adapter == "test-double" else f"patram_{args.adapter}"
     adapter = None if adapter_kind == "test_double" else build_live_adapter(args)
     revision = (
@@ -644,7 +675,7 @@ def main(argv: list[str] | None = None):
         if not args.input_dir:
             raise SystemExit("--input-dir is required for directory evaluation")
         cases.extend(load_directory_cases(args.input_dir, args.labels, args.limit))
-    if args.limit:
+    if args.limit and args.suite == "synthetic":
         cases = cases[: args.limit]
     if not cases:
         raise SystemExit("No evaluation cases selected")
@@ -653,6 +684,10 @@ def main(argv: list[str] | None = None):
     rows = evaluate_cases(cases, adapter_kind, adapter)
     metrics = summarize(rows)
     env = environment_info(adapter_kind, revision)
+    env["model_id"] = adapter.model_id if adapter else TestDoubleAdapter.model_id
+    env["suite"] = args.suite
+    env["seed"] = args.seed
+    env["split"] = args.split
     env["duration_seconds"] = round(time.monotonic() - started, 3)
     env["case_count"] = len(cases)
     _write_outputs(args.out, rows, metrics, env, adapter_kind, args.results_path)

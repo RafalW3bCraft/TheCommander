@@ -27,7 +27,7 @@ args=(--suite "$SUITE" --adapter "$ADAPTER" --out "$OUT")
 [ -n "${INPUT_DIR:-}" ] && args+=(--input-dir "$INPUT_DIR")
 [ -n "${LABELS:-}" ] && args+=(--labels "$LABELS")
 [ -n "${PATRAM_BASE_URL:-}" ] && args+=(--patram-base-url "$PATRAM_BASE_URL")
-[ -n "${PATRAM_API_KEY:-}" ] && args+=(--patram-api-key "$PATRAM_API_KEY")
+# The adapter reads PATRAM_API_KEY directly from the environment.
 [ -n "${PATRAM_MODEL_REVISION:-}" ] && args+=(--model-revision "$PATRAM_MODEL_REVISION")
 [ -n "${RESULTS_PATH:-}" ] && args+=(--results-path "$RESULTS_PATH")
 

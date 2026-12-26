@@ -213,6 +213,17 @@ def test_document_upload_worker_review_export_and_owner_isolation(settings):
         assert any(item["field_name"] == "grand_total" for item in detail["extractions"])
         assert all(check["status"] in ("pass", "not_applicable") for check in detail["checks"])
         decision_id = detail["decisions"][0]["id"]
+        for invalid in ("12,50", "USD 50"):
+            rejected = client.post(
+                "/api/documents/" + job["id"] + "/review",
+                json={
+                    "decision_id": decision_id,
+                    "action": "correct",
+                    "corrected_value": invalid,
+                    "corrected_currency": "INR",
+                },
+            )
+            assert rejected.status_code == 422
         review = client.post(
             "/api/documents/" + job["id"] + "/review",
             json={
