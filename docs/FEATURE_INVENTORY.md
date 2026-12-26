@@ -18,10 +18,5 @@ Statuses reflect evidence available in this workspace. `BROWSER_VERIFIED` means 
 | JOB-01 | Durable schedules and budget backoff | Implemented | INTEGRATION_VERIFIED / BROWSER_VERIFIED | `tests/test_workflows.py`, `tests/test_hardening.py` |
 | SANDBOX-01 | Code/browser sandbox containment | Implemented; gated | INTEGRATION_VERIFIED with fixtures; real gVisor BLOCKED | `tests/test_sandbox_*`, `frontend/e2e/sandbox.spec.ts` |
 | NOTE-01 | Workspace notes and receipts | Implemented; filesystem or PostgreSQL | INTEGRATION_VERIFIED | `tests/test_workflows.py`, `tests/test_hardening.py` |
-| DOC-01 | Document upload/validation | Implemented | INTEGRATION_VERIFIED / BROWSER_VERIFIED | `tests/test_document_intelligence.py`, `frontend/e2e/documents.spec.ts` |
-| DOC-02 | Patram adapters and strict output parsing | Implemented | UNIT_VERIFIED (HTTP mock); live Patram BLOCKED | `tests/test_document_intelligence.py`, `patram_runtime/` |
-| DOC-03 | Verification and ACCEPT/REVIEW/ABSTAIN policy | Implemented | INTEGRATION_VERIFIED | `tests/test_document_intelligence.py` |
-| DOC-04 | Human review, corrections and audit history | Implemented | BROWSER_VERIFIED | `frontend/e2e/documents.spec.ts` |
-| DOC-05 | Reproducible A/B/C evaluation harness | Implemented | INTEGRATION_VERIFIED with test double; live Patram BLOCKED | `tests/test_document_evaluation.py`, `commander/document_intelligence/evaluate.py` |
 | VIS-01 | VisionPsy visual operator | Deferred by event timing | BLOCKED (opens 11 Jan 2027) | `hackathons/visionpsy/` |
 | OPS-01 | Render blueprint and health checks | Implemented | NOT_RUN | `render.yaml`, `docs/deployment/RENDER_SETUP.md` |

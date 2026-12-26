@@ -8,14 +8,9 @@
 | Schedules/worker | pytest + Playwright | Separate worker + PostgreSQL | Verified locally |
 | Settings/connections | pytest + Playwright | Fixture provider | Verified locally |
 | Sandbox policy/records | pytest + offline UI Playwright | Fixtures; no real gVisor | Verified with fixtures |
-| Document upload/worker/review | pytest + Playwright | PostgreSQL + Chromium + test double | Verified locally |
-| Patram HTTP adapter | pytest with MockTransport | Unit | Verified contract only |
-| Real Patram 1.5 | gated pytest | Authorized GPU host | Blocked |
-| Evaluation harness | pytest + CLI | Test double | Verified harness only |
-| CORD v2 | loader/CLI | External dataset | Blocked |
 | Render deployment | blueprint/runbooks | Render account | Blocked |
 | Cross-browser | Playwright | Chromium + Firefox | 15/15 each + onboarding 2/2; WebKit blocked by host libs |
-| Docker image smoke | manual multi-container + browser | Docker + PostgreSQL + Chromium | Passed; API/worker/upload/notes + 11-page browser journey |
+| Docker image smoke | manual multi-container + browser | Docker + PostgreSQL + Chromium | Passed; API/worker/notes + browser journey |
 | VisionPsy | deferred | Authorized local runtime + event window | Blocked by timing |
 | Policies and attribution | Playwright + Axe | Chromium + Firefox | Passed; pre-login/authenticated navigation, table rendering, attribution, Axe, 320–1920 px reflow |
 

@@ -6,7 +6,6 @@ import { chromium } from "playwright";
 const baseURL = process.env.BASE_URL ?? "http://127.0.0.1:18001";
 const bootstrapToken = process.env.BOOTSTRAP_TOKEN;
 const shotDir = process.env.SHOT_DIR ?? "../docs/evidence";
-const checkDocuments = process.env.DOCUMENTS === "1";
 const username = "docker-owner-" + crypto.randomUUID().slice(0, 8);
 const password = "fictional-docker-password";
 if (!bootstrapToken) throw new Error("BOOTSTRAP_TOKEN is required");
@@ -60,7 +59,6 @@ try {
 
   const nav = page.getByRole("navigation", { name: "Primary" });
   for (const name of [
-    "Documents",
     "Sandbox",
     "Run code",
     "Use browser",
@@ -88,24 +86,6 @@ try {
     .waitFor();
   await page.screenshot({ path: `${shotDir}/docker-browser-memory.png` });
 
-  if (checkDocuments) {
-    await nav.getByRole("button", { name: "Documents", exact: true }).click();
-    await page.getByText(/Test double active/).waitFor();
-    await page
-      .getByLabel("Document (PNG, JPEG or PDF)")
-      .setInputFiles("../hackathons/bharatgen/examples/clean_bill.png");
-    await page
-      .getByRole("button", { name: "Upload and verify", exact: true })
-      .click();
-    const row = page
-      .getByRole("button")
-      .filter({ hasText: "clean_bill.png" })
-      .first();
-    await row.waitFor({ timeout: 15000 });
-    await row.locator(".decision-abstain").waitFor({ timeout: 30000 });
-    await page.screenshot({ path: `${shotDir}/docker-browser-documents.png` });
-  }
-
   await page.reload({ waitUntil: "networkidle" });
   await page.getByRole("heading", { name: "Assistant", exact: true }).waitFor();
   await nav.getByRole("button", { name: "Memory", exact: true }).click();
@@ -127,12 +107,9 @@ try {
       {
         status: "ok",
         baseURL,
-        pages: 11,
+        pages: 10,
         policies: "verified",
         memory: "persisted across reload and re-login",
-        documents: checkDocuments
-          ? "uploaded and processed (test double)"
-          : "skipped",
         pageErrors,
         serverErrors,
       },

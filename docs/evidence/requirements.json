@@ -279,160 +279,6 @@
     "remaining_issues": []
   },
   {
-    "id": "REQ-012",
-    "category": "document_intelligence",
-    "description": "Bounded PNG/JPEG/PDF upload validates magic bytes, MIME, size and page limits.",
-    "source": "bharatgen",
-    "priority": "P0",
-    "implementation_status": "implemented",
-    "verification_status": "integration_verified",
-    "files": [
-      "commander/document_intelligence/routes.py",
-      "commander/document_intelligence/service.py",
-      "commander/document_intelligence/preprocessing.py"
-    ],
-    "tests": [
-      "tests/test_document_intelligence.py"
-    ],
-    "browser_evidence": [
-      "frontend/e2e/documents.spec.ts"
-    ],
-    "backend_evidence": [
-      "tests/test_document_intelligence.py"
-    ],
-    "environment": "local_postgres_chromium",
-    "commit_sha": "6df7146",
-    "remaining_issues": []
-  },
-  {
-    "id": "REQ-013",
-    "category": "document_intelligence",
-    "description": "Real Patram 1.5 adapters (vLLM and Transformers runtime) preserve raw output and strict JSON parsing.",
-    "source": "bharatgen",
-    "priority": "P0",
-    "implementation_status": "implemented",
-    "verification_status": "unit_verified",
-    "files": [
-      "commander/document_intelligence/adapters/patram_http.py",
-      "patram_runtime/server.py"
-    ],
-    "tests": [
-      "tests/test_document_intelligence.py",
-      "tests/test_document_patram_live.py"
-    ],
-    "browser_evidence": [],
-    "backend_evidence": [
-      "tests/test_document_intelligence.py"
-    ],
-    "environment": "http_mock_only",
-    "commit_sha": "6df7146",
-    "remaining_issues": [
-      "Real GPU/Hugging Face inference not executed."
-    ]
-  },
-  {
-    "id": "REQ-014",
-    "category": "document_intelligence",
-    "description": "Deterministic verification and ACCEPT/REVIEW/ABSTAIN routing with explainable reasons and no confidence percentages.",
-    "source": "bharatgen",
-    "priority": "P0",
-    "implementation_status": "implemented",
-    "verification_status": "integration_verified",
-    "files": [
-      "commander/document_intelligence/normalization.py",
-      "commander/document_intelligence/arithmetic.py",
-      "commander/document_intelligence/verification.py",
-      "commander/document_intelligence/policy.py"
-    ],
-    "tests": [
-      "tests/test_document_intelligence.py"
-    ],
-    "browser_evidence": [
-      "frontend/e2e/documents.spec.ts"
-    ],
-    "backend_evidence": [
-      "tests/test_document_intelligence.py"
-    ],
-    "environment": "local_postgres_chromium",
-    "commit_sha": "6df7146",
-    "remaining_issues": []
-  },
-  {
-    "id": "REQ-015",
-    "category": "document_intelligence",
-    "description": "Human review records accept/correct/reject separately from automatic decisions and preserves audit history.",
-    "source": "bharatgen",
-    "priority": "P0",
-    "implementation_status": "implemented",
-    "verification_status": "browser_verified",
-    "files": [
-      "commander/document_intelligence/service.py",
-      "frontend/src/DocumentsPage.tsx"
-    ],
-    "tests": [
-      "tests/test_document_intelligence.py",
-      "frontend/e2e/documents.spec.ts"
-    ],
-    "browser_evidence": [
-      "frontend/e2e/documents.spec.ts"
-    ],
-    "backend_evidence": [
-      "tests/test_document_intelligence.py"
-    ],
-    "environment": "local_postgres_chromium",
-    "commit_sha": "6df7146",
-    "remaining_issues": []
-  },
-  {
-    "id": "REQ-016",
-    "category": "document_intelligence",
-    "description": "60-document synthetic Indian suite and reproducible A/B/C evaluation harness with metrics and raw outputs.",
-    "source": "bharatgen",
-    "priority": "P0",
-    "implementation_status": "implemented",
-    "verification_status": "integration_verified",
-    "files": [
-      "commander/document_intelligence/synthetic.py",
-      "commander/document_intelligence/evaluate.py"
-    ],
-    "tests": [
-      "tests/test_document_evaluation.py"
-    ],
-    "browser_evidence": [],
-    "backend_evidence": [
-      "tests/test_document_evaluation.py",
-      "hackathons/bharatgen/evaluation/fixture-run/"
-    ],
-    "environment": "test_double_only",
-    "commit_sha": "6df7146",
-    "remaining_issues": [
-      "Live Patram evaluation and CORD v2 evaluation not run."
-    ]
-  },
-  {
-    "id": "REQ-017",
-    "category": "document_intelligence",
-    "description": "Production refuses the document test double and never substitutes commercial OCR.",
-    "source": "bharatgen",
-    "priority": "P0",
-    "implementation_status": "implemented",
-    "verification_status": "unit_verified",
-    "files": [
-      "commander/document_intelligence/adapters/__init__.py",
-      "commander/settings.py"
-    ],
-    "tests": [
-      "tests/test_document_intelligence.py"
-    ],
-    "browser_evidence": [],
-    "backend_evidence": [
-      "tests/test_document_intelligence.py"
-    ],
-    "environment": "local",
-    "commit_sha": "6df7146",
-    "remaining_issues": []
-  },
-  {
     "id": "REQ-018",
     "category": "visionpsy",
     "description": "VisionPsy Track 2 visual operator implementation and five-case evaluation.",
@@ -455,7 +301,7 @@
   {
     "id": "REQ-019",
     "category": "deployment",
-    "description": "Render blueprint defines web, run worker, document worker and PostgreSQL with health checks and migrations.",
+    "description": "Render blueprint defines web, run worker and PostgreSQL with health checks and migrations.",
     "source": "deployment",
     "priority": "P1",
     "implementation_status": "implemented",
@@ -542,32 +388,9 @@
     "remaining_issues": []
   },
   {
-    "id": "REQ-023",
-    "category": "security",
-    "description": "Document content is untrusted and cannot authorize tools or external writes.",
-    "source": "bharatgen",
-    "priority": "P0",
-    "implementation_status": "implemented",
-    "verification_status": "integration_verified",
-    "files": [
-      "commander/document_intelligence/pipeline.py",
-      "commander/document_intelligence/verification.py"
-    ],
-    "tests": [
-      "tests/test_document_intelligence.py"
-    ],
-    "browser_evidence": [],
-    "backend_evidence": [
-      "tests/test_document_intelligence.py"
-    ],
-    "environment": "local_postgres",
-    "commit_sha": "6df7146",
-    "remaining_issues": []
-  },
-  {
     "id": "REQ-024",
     "category": "production",
-    "description": "Production browser acceptance and live Patram/CORD results.",
+    "description": "Production browser acceptance.",
     "source": "release",
     "priority": "P0",
     "implementation_status": "blocked",
@@ -579,7 +402,7 @@
     "environment": null,
     "commit_sha": "6df7146",
     "remaining_issues": [
-      "Requires Render, GPU/Hugging Face access and live provider credentials."
+      "Requires Render and live provider credentials."
     ]
   },
   {

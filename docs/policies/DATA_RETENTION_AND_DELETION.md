@@ -3,9 +3,9 @@
 **Last updated:** 2026-12-21
 
 ## Defaults
-- Active account, project, conversation, memory, note, schedule, run, approval and document records persist until deleted or the operator sets a retention policy.
+- Active account, project, conversation, memory, note, schedule, run, approval persist until deleted or the operator sets a retention policy.
 - Sessions expire after 12 hours or are revoked.
-- Rate-limit windows are short-lived; worker and document heartbeats are operational records.
+- Rate-limit windows are short-lived; worker heartbeats are operational records.
 - Backups follow the operator's schedule and retention policy.
 
 ## Deletion behavior
@@ -13,7 +13,6 @@
 - Deleting a conversation removes active message history. Run records, saved notes, provider copies and backups may retain related content.
 - Deleting a project is blocked while retained conversations, runs, schedules, memory, sandbox jobs or memory-index records reference it.
 - Revoking a connection removes the stored credential and invalidates pending approval authority.
-- Document originals, rendered pages, reads, checks, decisions and reviews are owner-scoped; deleting a document job removes its active records by cascade, subject to backups.
 - Provider copies and backups require separate deletion or retention handling.
 
 ## Requests

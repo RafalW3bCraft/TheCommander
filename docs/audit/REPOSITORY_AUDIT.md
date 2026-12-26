@@ -1,16 +1,15 @@
 # Repository Audit
 
 ## Structure
-- `commander/`: FastAPI app, auth, accounts, memory, projects, preferences, connections, providers, inference, engine, broker, runs, schedules, worker, workspace, events, migrations, sandbox and document intelligence.
-- `frontend/src/`: React/TypeScript UI, API client, generated OpenAPI types, Assistant, Memory, Skills, Settings, Activity, Account, Sandbox and Documents workspaces.
-- `tests/`: 223 baseline tests plus new hardening and document intelligence tests.
+- `commander/`: FastAPI app, auth, accounts, memory, projects, preferences, connections, providers, inference, engine, broker, runs, schedules, worker, workspace, events, migrations, sandbox.
+- `frontend/src/`: React/TypeScript UI, API client, generated OpenAPI types, Assistant, Memory, Skills, Settings, Activity, Account, Sandbox workspaces.
+- `tests/`: 223 baseline tests plus new hardening tests.
 - `scripts/`: startup, verification, packaging, live probes, evaluation, e2e server and sandbox preflight.
 - `.agents/`: complete project-local ECC catalog (preserved, excluded from runtime images).
 - `docs/`: architecture, operations, threat model, historical evidence and new audit/testing/deployment documentation.
-- `patram_runtime/`: separate GPU runtime project for Patram 1.5.
 
 ## Architecture
-React/Vite serves the UI; FastAPI serves the same-origin API and built frontend; PostgreSQL is authoritative; a separate worker executes runs/schedules; a separate document worker executes Patram jobs; the Patram GPU runtime is isolated behind a private HTTP contract.
+React/Vite serves the UI; FastAPI serves the same-origin API and built frontend; PostgreSQL is authoritative; a separate worker executes runs/schedules.
 
 ## Technical debt and risks found
 1. Owner advisory-lock wait inherited the 15-second statement timeout while model/provider calls could hold the lock longer.

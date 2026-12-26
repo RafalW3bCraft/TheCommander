@@ -34,8 +34,7 @@
       "duration_seconds": 599.44
     },
     "skipped_detail": [
-      "sandbox Docker/real-runtime tests gated",
-      "real Patram GPU live test gated"
+      "sandbox Docker/real-runtime tests gated"
     ],
     "frontend_format": "passed",
     "frontend_lint": "passed",
@@ -63,19 +62,6 @@
     },
     "pip_audit": {
       "vulnerabilities": 0
-    },
-    "document_intelligence_tests": {
-      "passed": 11,
-      "note": "test-double/HTTP-mock; real GPU test skipped"
-    },
-    "document_evaluation_tests": {
-      "passed": 4,
-      "note": "synthetic suite, metrics and CORD loader contract"
-    },
-    "document_fixture_evaluation": {
-      "cases": 60,
-      "adapter_kind": "test_double",
-      "not_model_accuracy": true
     },
     "playwright_firefox": {
       "passed": 14,
@@ -107,7 +93,6 @@
       "health_worker": "ready",
       "frontend_root": "HTTP 200",
       "bootstrap": "HTTP 200",
-      "document_upload_and_worker": "succeeded / ABSTAIN (test double)",
       "postgres_notes": "HTTP 200 and listed",
       "evidence": "docs/evidence/docker-smoke.txt",
       "policies_and_attribution_bundle": "verified in production image (Policies & legal, Built by RafalW3bCraft, Privacy Policy)",
@@ -116,7 +101,6 @@
         "pages": 11,
         "policies": "verified",
         "memory": "persisted across reload and re-login",
-        "documents": "uploaded and processed (test double)",
         "page_errors": 0,
         "server_errors": 0,
         "evidence": "docs/evidence/docker-browser-smoke.json"
@@ -126,7 +110,7 @@
       "policy_documents": 13,
       "in_app_pre_login": true,
       "in_app_authenticated": true,
-      "attribution": "Copyright \u00a9 2024\u20132026 RafalW3bCraft \u00b7 Built by RafalW3bCraft",
+      "attribution": "Copyright © 2024–2026 RafalW3bCraft · Built by RafalW3bCraft",
       "browser_test": "frontend/e2e/policies.spec.ts",
       "chromium": "passed",
       "firefox": "passed"
@@ -165,13 +149,12 @@
     }
   },
   "not_run_or_blocked": [
-    "Real Patram 1.5 GPU inference",
-    "Live CORD v2 evaluation",
     "Render deployment",
     "netzah.tech DNS cutover",
     "Live Nebius/Tavily/GitHub provider acceptance",
     "VisionPsy implementation (opens 2027-01-11)",
     "Real gVisor sandbox execution",
     "WebKit cross-browser run (host libraries missing)"
-  ]
+  ],
+  "scope": "Historical excerpt. Totals refer to the original build and include retired functionality."
 }
