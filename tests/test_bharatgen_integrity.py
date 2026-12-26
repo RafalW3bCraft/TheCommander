@@ -100,3 +100,24 @@ def test_cord_never_reads_outside_export(tmp_path):
     )
     with pytest.raises(SystemExit, match="outside"):
         load_cord_cases(root)
+
+
+def test_unsupported_image_cannot_masquerade_as_jpeg():
+    data = BytesIO()
+    Image.new("RGB", (100, 100)).save(data, format="TIFF")
+    with pytest.raises(DomainError) as error:
+        render_pages(data.getvalue(), "image/jpeg", 1, 10000)
+    assert error.value.status == 422
+
+
+def test_export_round_trip(tmp_path):
+    from scripts.export_cord_test import export
+
+    data = {
+        "image": Image.new("RGB", (101, 101)),
+        "ground_truth": {"gt_parse": {"total": {"total_price": "Rp 75.000"}}},
+    }
+    export([data] * 100, tmp_path / "test_export")
+    cases = load_cord_cases(tmp_path / "test_export")
+    assert len(cases) == 100
+    assert cases[0].ground_truth_amount == Decimal("75000")

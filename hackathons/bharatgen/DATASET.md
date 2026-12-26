@@ -21,3 +21,9 @@ Ground truth is kept in the harness, not in image filenames or model inputs. Sup
 - Use the test split only; never train on test data; do not redistribute raw CORD images in this repository.
 - The loader expects an explicitly exported `test.json` with image paths and `ground_truth`/`gt_parse` containing `total.total_price`.
 - CORD contains Indonesian receipts; report its results separately from Indian synthetic bills.
+
+## Input audit on 26 December 2026
+
+The pinned [NAVER CLOVA CORD v2](https://github.com/clovaai/cord) test split was streamed with the dataset loader. The exporter converted images to RGB PNG and retained the gt_parse annotations for private evaluation under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Of 100 receipts, 95 had a total_price label. Zero-based rows 9, 37, 39, 57 and 76 were excluded for missing labels. All 95 eligible images passed image integrity and pixel-budget checks. This is a dataset check only.
+
+The synthetic generator now prints the supplier heading on a dark area and draws the same line total provided to the fixture adapter. Regenerate inputs for comparisons. Older fixture artifacts predate the corrected single-pass cost and image layout.

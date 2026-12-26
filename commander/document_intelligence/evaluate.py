@@ -164,7 +164,7 @@ def _read_case(case: EvalCase, adapter: PatramAdapter | None, adapter_kind: str)
         )
     assert adapter is not None
     media_type = getattr(case, "media_type", "image/png")
-    image = Image.open(io.BytesIO(case.image_bytes))
+    image = Image.open(io.BytesIO(case.image_bytes), formats=("PNG", "JPEG"))
     page = PageImage(1, media_type, case.image_bytes, image.width, image.height)
     full = adapter.read(case.image_bytes, media_type, FULL_PROMPT, "full")
     bbox = full.parsed.bbox if full.parsed else None

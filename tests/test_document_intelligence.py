@@ -373,3 +373,17 @@ def test_document_review_accept_and_reject_are_recorded(settings):
             json={"decision_id": decision_id, "action": "reject"},
         )
         assert duplicate.status_code == 409
+
+
+def test_project_with_document_cannot_be_deleted(settings):
+    configured = doc_settings(settings)
+    with TestClient(create_app(configured)) as client:
+        bootstrap(client, configured)
+        project = client.post("/api/projects", json={"name": "Repair receipts"}).json()
+        job = upload(client, project["id"])
+        assert job.status_code == 200
+        result = client.delete(
+            "/api/projects/" + project["id"], params={"revision": project["revision"]}
+        )
+        assert result.status_code == 409
+        assert client.get("/api/documents/" + job.json()["id"]).status_code == 200

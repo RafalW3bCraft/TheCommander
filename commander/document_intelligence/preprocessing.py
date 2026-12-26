@@ -48,13 +48,13 @@ def sanitize_filename(name: str) -> str:
 
 def _validate_image(data: bytes, max_pixels: int) -> tuple[Image.Image, int, int]:
     try:
-        image = Image.open(io.BytesIO(data))
+        image = Image.open(io.BytesIO(data), formats=("PNG", "JPEG"))
         if image.width * image.height > max_pixels:
             raise DomainError(
                 "The image dimensions exceed the allowed limit", 413, "file_too_large"
             )
         image.verify()
-        image = Image.open(io.BytesIO(data))
+        image = Image.open(io.BytesIO(data), formats=("PNG", "JPEG"))
         image.load()
     except DomainError:
         raise
@@ -146,7 +146,7 @@ def render_pages(data: bytes, media_type: str, max_pages: int, max_pixels: int) 
 
 def assess_quality(page: PageImage) -> QualityAssessment:
     try:
-        image = Image.open(io.BytesIO(page.data)).convert("L")
+        image = Image.open(io.BytesIO(page.data), formats=("PNG", "JPEG")).convert("L")
     except Exception:
         return QualityAssessment(unreadable=True)
     width, height = image.size
@@ -172,7 +172,7 @@ def assess_quality(page: PageImage) -> QualityAssessment:
 
 def focused_crop(page: PageImage, bbox: BoundingBox | None) -> tuple[bytes, dict]:
     """Crop a padded evidence box, or a deterministic bottom region when absent."""
-    image = Image.open(io.BytesIO(page.data)).convert("RGB")
+    image = Image.open(io.BytesIO(page.data), formats=("PNG", "JPEG")).convert("RGB")
     width, height = image.size
     if bbox is not None:
         x0 = max(0.0, bbox.x0 - 0.04)

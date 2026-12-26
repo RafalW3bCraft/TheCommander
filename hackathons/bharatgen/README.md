@@ -26,5 +26,5 @@ TheCommander Document Intelligence is an additive Track 3 implementation that re
 ## Verified status
 - Backend, PostgreSQL and Chromium browser tests pass with the **test double**.
 - **Real Patram 1.5 GPU inference has not been executed in this environment** because no authorized GPU/Hugging Face access was available. No live Patram accuracy is claimed.
-- CORD v2 loader exists; CORD v2 was not downloaded or redistributed.
+- CORD v2 test data exported privately. 95 of 100 receipts have a labelled total. Live inference is pending. No dataset images are redistributed.
 - See `RESULTS.md`, `MODEL_SETUP.md`, `REPRODUCE.md`, `PROJECT_DESCRIPTION.md`, `ELIGIBILITY_AND_REUSE.md` and `SUBMISSION_CHECKLIST.md`.

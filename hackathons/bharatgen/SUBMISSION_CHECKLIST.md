@@ -15,8 +15,9 @@
 - [x] Public repository default branch updated with integrated work (https://github.com/RafalW3bCraft/TheCommander).
 - [ ] Real Patram 1.5 GPU inference executed and recorded. **Blocked: no authorized GPU/HF access.**
 - [ ] Live synthetic evaluation completed. **Blocked on GPU.**
-- [ ] CORD v2 evaluation completed. **Blocked on dataset download/export.**
+- [x] Pinned CORD v2 test export and 95 eligible image integrity checks.
+- [ ] CORD v2 evaluation completed. **Test split exported. Live inference pending.**
 - [ ] Live results inserted into `RESULTS.md` and `PROJECT_DESCRIPTION.md`.
 - [ ] ≤3-minute demonstration video recorded from live application footage.
 - [ ] Eligibility/reuse clarification sent/resolved if organizers require it. **Requires owner authorization.**
-- [ ] Final entry submitted. **Requires explicit owner authorization.**
+- [ ] Final entry submitted. **Pending complete evidence, public demo and verified HackerEarth receipt.**

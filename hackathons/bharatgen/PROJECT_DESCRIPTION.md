@@ -1,71 +1,37 @@
-# TheCommander Document Intelligence — Zero Silent Errors on Indian Supplier Bills
+# TheCommander | A second look at supplier bills
 
-**Track:** BharatGen Patram Innovision — Track 3 (Zero silent errors)  
-**Model:** `bharatgenai/Patram1.5-7B` (Apache-2.0, pinned revision)  
-**Repository:** https://github.com/RafalW3bCraft/TheCommander  
-**Evaluation command:** `./hackathons/bharatgen/run_evaluation.sh`
+**BharatGen Patram Innovision · Track 3 · Working draft pending live evaluation**
 
-## Problem
+## The problem
 
-Small Indian businesses and repair shops receive supplier bills, receipts and parts records that mix subtotals, discounts, GST, round-off, cash tendered, change and several similar-looking totals. A single OCR or model misread can silently corrupt bookkeeping. Generic extraction systems often return a confident-looking number even when the document is unreadable, contradictory or arithmetically inconsistent.
+A repair shop receives an invoice for ₹1,100 in parts plus ₹198 in GST. A reader can transcribe both amounts correctly and still post ₹1,100 to the ledger. The shop needs the final payable amount, a reason to trust it and a way to find the bills worth checking.
 
-Track 3 asks how to make Patram's answers trustworthy without a person checking every document. Our answer is not a higher confidence score. It is a verification pipeline that can **accept**, **send to human review**, or **abstain** with an explicit, auditable reason.
+## How a bill moves through the system
 
-## What we built
+1. A reviewer selects a project and uploads a public or synthetic bill. The worker validates the file and renders the pages.
+2. Patram 1.5 reads the full page and locates the printed total. A second prompt asks it to read the cropped region. Neither prompt receives the answer key.
+3. TheCommander checks the two values and currencies, rejects non-final labels and tests the arithmetic supported by the printed fields. It flags conflicting evidence, ambiguous separators and poor scans.
+4. **ACCEPT** identifies a total that passed the checks. **REVIEW** puts conflicting evidence in front of a person. **ABSTAIN** records that a usable total could not be established. The reviewer can inspect the source, correct the result and export both decisions. No payment is initiated.
 
-TheCommander Document Intelligence is integrated into the existing owner-controlled assistant as a Documents workspace:
+## How we measure silent errors
 
-1. **Bounded upload and preprocessing** — PNG/JPEG/PDF validation, page rendering, image quality assessment and focused evidence cropping.
-2. **Patram 1.5 reads the document** — full-page read followed by a focused re-read of the detected total region. Both reads come from Patram through our vLLM or Transformers runtime adapters. We do not substitute a commercial OCR API and present it as Patram output.
-3. **Deterministic verification** — required-field checks, label filtering (rejecting subtotal/tax/cash/change as the final total), currency and number-format checks, line-item and tax arithmetic, full-vs-focused agreement, multiple-candidate detection, duplicate detection, unreadable-document checks and prompt-injection warnings.
-4. **Three-state decision** — every answer becomes **ACCEPT**, **REVIEW** or **ABSTAIN**. We do not display arbitrary confidence percentages. Document text is untrusted data and can never authorize tools or external actions.
-5. **Human review workspace** — original document with zoom/page navigation, extracted fields, raw model response, verification checks, conflict explanations, correction form and audit trail. Human corrections are stored separately from automatic model accuracy.
-6. **Evaluation harness** — A/B/C baselines on identical inputs, deterministic 60-document Indian stress suite, CORD v2 loader, judge-supplied document directory mode, raw predictions, failures, manifest and a one-command script that prints results.
+A uses the full-page prediction alone. B requires agreement with a second reading. C adds the verification rules. All three use the same initial read, and B and C share the same crop. Report the cost per method separately from the actual shared inference cost.
 
-## Architecture
+For each split, report correct accepts divided by all accepts, accepts divided by labelled bills, the count of wrong accepts, review rate and abstention rate. For missing totals, count only an abstention as a successful detection. A method with zero accepts has undefined accepted accuracy.
 
-```
-Browser -> FastAPI /api/documents -> PostgreSQL jobs/assets
-                                        -> Document worker
-                                             -> Patram 1.5 GPU runtime (vLLM or Transformers)
-                                             -> deterministic checks -> ACCEPT/REVIEW/ABSTAIN
-                                             -> review, corrections, evidence export
-```
+| Evaluation set | Input status | Measured Patram results |
+|---|---|---|
+| Fictional Indian bills | 30 development and 30 held-out cases across five categories | Pending |
+| NAVER CLOVA CORD v2 | 100 test receipts exported, 95 with a labelled total, 5 excluded | Pending |
 
-Original bytes, rendered pages, raw model reads, normalized values, checks, decisions and human corrections are stored separately so any result can be reproduced and audited.
+The evaluation software has been exercised with scripted responses. Those checks provide no estimate of Patram accuracy. A live run must supply the comparison table and an observed failure before submission.
 
-## Evaluation method
+## Failure modes and next steps
 
-We compare three configurations on the same model revision, prompts, preprocessing and inputs:
+Two reads can agree on the same wrong figure. A crop may omit a currency symbol or contain a second total. Very conservative rules can also send too many correct answers to a person. Review incorrect accepts first, then compare the workload for each method on the held-out split. The Indonesian receipts test transfer across formats and currencies. Their results should remain separate from the Indian cases.
 
-- **A — Raw single pass:** one full-page Patram read; naive acceptance.
-- **B — Focused re-read:** full read plus focused crop; accept only when both agree.
-- **C — TheCommander verified:** focused re-read plus deterministic checks and ACCEPT/REVIEW/ABSTAIN routing.
+## Reproduce and inspect
 
-Metrics include accepted-answer accuracy, accepted coverage, incorrect-accept count/rate, review rate, abstention rate, missing-answer detection, model calls and latency. Accuracy is always reported with coverage; refusing almost every document is not treated as an improvement.
+[Public source](https://github.com/RafalW3bCraft/TheCommander) · [Evaluation instructions](REPRODUCE.md) · [Benchmark provenance](DATASET.md) · [Existing and new work](EXISTING_VS_NEW.md)
 
-The 60-document synthetic suite covers clean bills (20), blurred/skewed scans (10), confusing totals/discounts (10), missing/unreadable totals (10) and inconsistent arithmetic (10), split 30 dev / 30 held-out. Ground truth is kept out of images and model inputs. CORD v2 (CC-BY-4.0) is supported for a separate Indonesian-receipt comparison and is not redistributed.
-
-## Honest status
-
-The verification pipeline, human review, evaluation harness, synthetic suite, CORD loader, custom-document mode and test-double harness run are implemented and tested. **Real Patram 1.5 GPU inference and live benchmark numbers have not yet been executed** because this development environment had no authorized GPU or accepted Hugging Face access. The fixture run in `evaluation/fixture-run/` verifies harness behaviour only and is clearly labelled as not model accuracy. Live results will be written to `RESULTS.md` from a real GPU run; no numbers are fabricated.
-
-## Real-world impact
-
-For a repair shop, the most valuable outcome is not "99% accurate OCR" but "this bill's final total is safe to post, this one needs a human look, and this one cannot be read". Routing uncertain documents to review while abstaining on unusable ones directly targets silent accounting errors, and the review queue gives the shop owner a simple daily workflow.
-
-## Limitations
-
-- The benchmark target is the printed final total; other fields are structurally extracted but not yet benchmarked.
-- Conservative quality checks may route readable low-contrast documents to REVIEW.
-- Duplicate detection needs supplier/invoice identity fields.
-- CORD v2 uses Indonesian receipts and needs separate reporting.
-- Patram 1.5 is gated and needs ~20 GB+ VRAM for BF16 inference.
-
-## Links
-
-- Repository: https://github.com/RafalW3bCraft/TheCommander
-- Model setup: `hackathons/bharatgen/MODEL_SETUP.md`
-- Reproduction: `hackathons/bharatgen/REPRODUCE.md`
-- Results and limitations: `hackathons/bharatgen/RESULTS.md`, `FAILURE_ANALYSIS.md`
-- Existing vs new work: `hackathons/bharatgen/EXISTING_VS_NEW.md`
+The base assistant existed before the competition. The new submission covers Patram document reading, verification, the review workspace and the evaluation harness.

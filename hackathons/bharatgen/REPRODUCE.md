@@ -63,3 +63,22 @@ Every run writes `config.json`, `environment.json`, `predictions.jsonl`, `normal
 1. Authorized NVIDIA GPU with roughly 20 GB+ VRAM and accepted Hugging Face access to `bharatgenai/Patram1.5-7B`.
 2. Start `patram_runtime/server.py` on the GPU host (see `MODEL_SETUP.md`) or use an authorized vLLM endpoint.
 3. Pin `PATRAM_MODEL_REVISION` to the exact commit SHA. Never use `DOCUMENT_ADAPTER=test_double` in production.
+
+## Full Track 3 evidence run
+
+From the repository root, use Python 3.13 and uv. Export the public test split once to an unused private directory. Keep the images out of the repository.
+
+```sh
+uv run --frozen --with 'datasets>=4,<5' --with socksio python scripts/export_cord_test.py .runtime/cord-test
+export CORD_ROOT="$PWD/.runtime/cord-test"
+export PATRAM_ADAPTER=transformers
+export PATRAM_MODEL_REVISION=02bef1fe7f87ee19288aacca852a7314567e3d96
+# Inject PATRAM_BASE_URL and PATRAM_API_KEY through the private runtime's secret store.
+./hackathons/bharatgen/run_live_submission.sh
+```
+
+The script checks model settings, the dataset revision and export count, then runs a live bill test before either benchmark. It prints separate reports and saves each run in a new private directory. It will not use the scripted adapter. For a compatible private vLLM endpoint, set PATRAM_ADAPTER=vllm and include /v1 in the URL. Confirm its served revision separately.
+
+On 26 December the pinned export contained 95 labelled totals out of 100 test receipts. The other five lack total.total_price. The evaluation excludes these rows because a missing annotation does not establish whether a total was printed. The full comparison uses 310 model requests for the 155 eligible documents, plus the smoke test. Baseline A accounts for one read per case. B and C reuse the same two reads. The report includes development, held-out and public test counts. Do not present a pooled score as an Indian field estimate.
+
+Inspect both failure logs, verify results against source images, and only then publish the measured tables and a redacted case analysis. Keep raw images and sensitive records private.
