@@ -100,9 +100,12 @@ class PatramHTTPAdapter:
             raise DomainError(
                 "Patram runtime returned malformed JSON", 502, "patram_malformed"
             ) from None
+        # The private /read contract must attest both fields. Standard vLLM
+        # responses can omit revision, so independently verify its deployment.
+        private = self.adapter_kind == "patram_transformers"
         if isinstance(data, dict) and (
-            data.get("model", self.model_id) != self.model_id
-            or data.get("revision", self.model_revision) != self.model_revision
+            data.get("model", None if private else self.model_id) != self.model_id
+            or data.get("revision", None if private else self.model_revision) != self.model_revision
         ):
             raise DomainError("Unexpected Patram model or revision", 502, "patram_malformed")
         if self.adapter_kind == "patram_vllm":

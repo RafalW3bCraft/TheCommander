@@ -37,8 +37,8 @@ if (source["dataset"], source["revision"], source["split"]) != (DATASET, REVISIO
 if len(json.loads((root / "test.json").read_text())) != 100:
     raise SystemExit("Incomplete CORD export")
 cases = load_cord_cases(root)
-if not cases:
-    raise SystemExit("No usable CORD labels")
+if len(cases) != 95:
+    raise SystemExit("Expected exactly 95 labelled totals from the pinned CORD export")
 print(f"Eligible CORD receipts: {len(cases)}/100")
 PY
 RUN_PATRAM_GPU=1 .venv/bin/python -m pytest -q tests/test_document_patram_live.py

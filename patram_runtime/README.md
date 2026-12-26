@@ -14,6 +14,8 @@ Torch or the 7B weights.
 - A private network path from the TheCommander document worker to this service.
   Do not expose this runtime publicly.
 
+The Docker build uses Python 3.13 on Linux x86-64 and resolves the CUDA 13 wheels of Torch 2.15.0. Check host driver compatibility before starting it. Build from inside this directory with `docker build -t patram-runtime .`. The image build checks the CUDA build of Torch without loading the model. GPU availability and compatibility with the gated model still require a real smoke test.
+
 ## Run locally on the GPU host
 
 ```sh

@@ -4,6 +4,8 @@ The official Track 3 rules ask for one script that runs the evaluation and print
 
 ## One-command evaluation
 
+Before any Transformers example, inject PATRAM_API_KEY into the environment through a secret store. The private runtime must return both the model and its matching revision. Replace each revision placeholder with the exact SHA from MODEL_SETUP.md.
+
 ```sh
 # Offline harness check (test double — NOT Patram accuracy)
 ./hackathons/bharatgen/run_evaluation.sh
@@ -11,13 +13,13 @@ The official Track 3 rules ask for one script that runs the evaluation and print
 # Live Patram 1.5 via the private GPU runtime (Transformers adapter)
 PATRAM_ADAPTER=transformers \
 PATRAM_BASE_URL=http://127.0.0.1:8009 \
-PATRAM_MODEL_REVISION=<pinned-sha> \
+PATRAM_MODEL_REVISION=02bef1fe7f87ee19288aacca852a7314567e3d96 \
 ./hackathons/bharatgen/run_evaluation.sh
 
 # Live Patram 1.5 via an authorized vLLM server
 PATRAM_ADAPTER=vllm \
 PATRAM_BASE_URL=http://127.0.0.1:8000/v1 \
-PATRAM_MODEL_REVISION=<pinned-sha> \
+PATRAM_MODEL_REVISION=02bef1fe7f87ee19288aacca852a7314567e3d96 \
 ./hackathons/bharatgen/run_evaluation.sh
 ```
 
@@ -29,13 +31,13 @@ Put PNG/JPEG/PDF bills in a directory. Labels are optional; without labels accur
 # No labels: routing and raw predictions only
 SUITE=directory INPUT_DIR=/path/to/documents \
 PATRAM_ADAPTER=transformers PATRAM_BASE_URL=http://127.0.0.1:8009 \
-PATRAM_MODEL_REVISION=<pinned-sha> ./hackathons/bharatgen/run_evaluation.sh
+PATRAM_MODEL_REVISION=02bef1fe7f87ee19288aacca852a7314567e3d96 ./hackathons/bharatgen/run_evaluation.sh
 
 # With labels: JSON object keyed by filename or stem
 # { "bill-001.png": {"amount": "1298.00", "currency": "INR"}, "missing-002.png": null }
 SUITE=directory INPUT_DIR=/path/to/documents LABELS=/path/to/labels.json \
 PATRAM_ADAPTER=transformers PATRAM_BASE_URL=http://127.0.0.1:8009 \
-PATRAM_MODEL_REVISION=<pinned-sha> ./hackathons/bharatgen/run_evaluation.sh
+PATRAM_MODEL_REVISION=02bef1fe7f87ee19288aacca852a7314567e3d96 ./hackathons/bharatgen/run_evaluation.sh
 ```
 
 - `null` means the document is expected to have no usable final total (missing/unreadable), so ABSTAIN counts as correct detection.
@@ -49,7 +51,7 @@ Export the CORD v2 test split to `test.json` (image paths + `ground_truth`/`gt_p
 ```sh
 SUITE=cord CORD_ROOT=/path/to/cord-export \
 PATRAM_ADAPTER=transformers PATRAM_BASE_URL=http://127.0.0.1:8009 \
-PATRAM_MODEL_REVISION=<pinned-sha> ./hackathons/bharatgen/run_evaluation.sh
+PATRAM_MODEL_REVISION=02bef1fe7f87ee19288aacca852a7314567e3d96 ./hackathons/bharatgen/run_evaluation.sh
 ```
 
 CORD v2 is CC-BY-4.0 and is not redistributed here. Report Indonesian receipt results separately from the Indian stress suite.

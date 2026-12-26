@@ -156,7 +156,14 @@ def test_patram_http_adapter_vllm_and_transformers_contract():
                 json={"choices": [{"message": {"content": payload}, "finish_reason": "stop"}]},
             )
         if request.url.path.endswith("/read"):
-            return httpx.Response(200, json={"text": payload})
+            return httpx.Response(
+                200,
+                json={
+                    "text": payload,
+                    "model": "bharatgenai/Patram1.5-7B",
+                    "revision": "pinned-sha",
+                },
+            )
         return httpx.Response(404)
 
     transport = httpx.MockTransport(handler)
@@ -387,3 +394,23 @@ def test_project_with_document_cannot_be_deleted(settings):
         )
         assert result.status_code == 409
         assert client.get("/api/documents/" + job.json()["id"]).status_code == 200
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        {"text": "{}"},
+        {"text": "{}", "model": "other", "revision": "pinned"},
+        {"text": "{}", "model": "patram", "revision": "other"},
+    ],
+)
+def test_private_read_must_confirm_model_and_revision(reply):
+    adapter = PatramHTTPAdapter(
+        mode="patram_transformers",
+        base_url="https://runtime.invalid",
+        model="patram",
+        revision="pinned",
+        transport=httpx.MockTransport(lambda request: httpx.Response(200, json=reply)),
+    )
+    with pytest.raises(DomainError, match="Unexpected Patram"):
+        adapter.read(bill_png(), "image/png", "prompt", "full")
