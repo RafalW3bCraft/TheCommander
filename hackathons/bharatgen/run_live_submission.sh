@@ -16,20 +16,33 @@ fi
 export PATRAM_MODEL=bharatgenai/Patram1.5-7B MODEL=bharatgenai/Patram1.5-7B
 export PATRAM_LIVE_MODE="patram_$PATRAM_ADAPTER"
 unset RESULTS_PATH LIMIT SPLIT INPUT_DIR LABELS
+# Pin the checkout before the first model request and check again before combining reports.
+check_checkout() {
+  local current changes
+  current="$(git rev-parse --verify HEAD 2>/dev/null)" || {
+    echo "A Git checkout is required for submission evidence." >&2
+    return 2
+  }
+  changes="$(git status --porcelain --untracked-files=no)" || return 2
+  if [[ -n "$changes" || "$current" != "${1:-$current}" ]]; then
+    echo "Tracked files or revision changed. Use a clean checkout for submission evidence." >&2
+    return 2
+  fi
+  printf '%s' "$current"
+}
+commit="$(check_checkout)"
 uv sync --frozen
 .venv/bin/python - <<'PY'
 import json
 import os
 from pathlib import Path
-from urllib.parse import urlsplit
-from commander.document_intelligence.evaluate import load_cord_cases
+from commander.document_intelligence.evaluate import load_cord_cases, validate_live_settings
 from scripts.export_cord_test import DATASET, REVISION
 
-url = urlsplit(os.environ["PATRAM_BASE_URL"])
-if not url.hostname or url.username or url.password or url.query or url.fragment:
-    raise SystemExit("Use a clean private endpoint URL")
-if url.scheme != "https" and not (url.scheme == "http" and url.hostname in {"localhost","127.0.0.1","::1"}):
-    raise SystemExit("Use HTTPS for a remote endpoint")
+validate_live_settings(
+    os.environ["PATRAM_BASE_URL"], os.environ["PATRAM_MODEL_REVISION"],
+    os.environ["PATRAM_ADAPTER"], os.environ.get("PATRAM_API_KEY", ""),
+)
 root = Path(os.environ["CORD_ROOT"])
 source = json.loads((root / "source.json").read_text())
 if (source["dataset"], source["revision"], source["split"]) != (DATASET, REVISION, "test"):
@@ -45,8 +58,10 @@ RUN_PATRAM_GPU=1 .venv/bin/python -m pytest -q tests/test_document_patram_live.p
 mkdir -p .runtime
 out="$(mktemp -d .runtime/patram-XXXXXXXX)"
 for suite in synthetic cord; do
+  check_checkout "$commit" >/dev/null
   SUITE="$suite" OUT="$out/$suite" ./hackathons/bharatgen/run_evaluation.sh
 done
+check_checkout "$commit" >/dev/null
 {
   printf '# Patram 1.5 live evaluation\n\n## Synthetic Indian bills\n\n'
   cat "$out/synthetic/report.md"

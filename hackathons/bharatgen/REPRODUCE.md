@@ -44,6 +44,14 @@ PATRAM_MODEL_REVISION=02bef1fe7f87ee19288aacca852a7314567e3d96 ./hackathons/bhar
 - Ground truth is read only by the harness; it is never sent to the model.
 - File names are not passed to the model; outputs include the source filename only for reviewer traceability.
 
+Use an explicit `null` for a known missing total. Omit the document key when the answer is unknown. Each label object must include `amount`. Use a three-letter currency code consistent with the printed amount. The loader rejects malformed labels before sending documents to the model.
+
+## Reading the report
+
+Read held-out Indian results separately from development and CORD. The Markdown table gives rates and underlying counts for each split. N/A means the denominator was zero. Use `metrics.json` for the complete aggregate and per-category breakdown. The counts of requests for each method describe the cost of running that method alone. The evaluation reuses the full-page and cropped reads.
+
+For a held-out rehearsal, run `SUITE=all SPLIT=heldout ./hackathons/bharatgen/run_evaluation.sh`. This selects only the 30 held-out bills and requires no CORD export. With the default scripted adapter these numbers check the harness only. CORD and directory suites use the test split.
+
 ## CORD v2 public benchmark
 
 Export the CORD v2 test split to `test.json` (image paths + `ground_truth`/`gt_parse` with `total.total_price`) and run:
@@ -68,7 +76,7 @@ Every run writes `config.json`, `environment.json`, `predictions.jsonl`, `normal
 
 ## Full Track 3 evidence run
 
-From the repository root, use Python 3.13 and uv. Export the public test split once to an unused private directory. Keep the images out of the repository.
+Use a clean Git checkout at the exact revision under evaluation. Run from the repository root with Python 3.13 and uv. The live submission script checks HEAD and tracked files before the smoke test, before each benchmark and before combining reports. A ZIP or modified checkout can still run the general evaluation script. Export the public test split once to an unused private directory. Keep the images out of the repository.
 
 ```sh
 uv run --frozen --with 'datasets>=4,<5' --with socksio python scripts/export_cord_test.py .runtime/cord-test

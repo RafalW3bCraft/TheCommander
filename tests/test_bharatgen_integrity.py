@@ -121,3 +121,121 @@ def test_export_round_trip(tmp_path):
     cases = load_cord_cases(tmp_path / "test_export")
     assert len(cases) == 100
     assert cases[0].ground_truth_amount == Decimal("75000")
+
+
+@pytest.mark.parametrize(
+    "bad_label",
+    [
+        {"total": 100},
+        {"amount": "USD 10", "currency": "INR"},
+        {"amount": "USD 10 INR"},
+        {"amount": 10, "currency": ["INR"]},
+        {"amount": 10, "currency": "wrong"},
+    ],
+)
+def test_malformed_keys_and_conflicting_currency_cannot_score(bad_label):
+    from commander.document_intelligence.evaluate import _parse_label
+
+    with pytest.raises(SystemExit, match="bill.png"):
+        _parse_label(bad_label, "bill.png")
+    assert _parse_label(None, "missing.png") == (None, None)
+    assert _parse_label({"amount": "50.000", "currency": "idr"}, "rp.png") == (
+        Decimal("50000"),
+        "IDR",
+    )
+
+
+def test_report_shows_separate_rates_and_labelled_denominators():
+    from commander.document_intelligence.evaluate import _report, summarize
+
+    row = dict(
+        baseline="A",
+        category="receipt",
+        split="dev",
+        ground_truth="100",
+        labeled=True,
+        status="ACCEPT",
+        normalized_correct=True,
+        accepted_correct=True,
+        incorrect_accept=False,
+        latency_ms=20,
+        model_calls=1,
+    )
+    review = dict(row, status="REVIEW", accepted_correct=False)
+    rows = [
+        row,
+        review,
+        dict(row, labeled=False, accepted_correct=False),
+        dict(review, split="heldout"),
+    ]
+    metrics = summarize(rows)
+    env = dict(model_id="fixture", model_revision="fixture", git_commit=None, timestamp="fixture")
+    report = _report(metrics, env, "test_double")
+    assert "| dev | A | 100.0% (1/1) | 50.0% (1/2) | 0 | 33.3% (1/3) |" in report
+    assert "| heldout | A | N/A (0/0) | 0.0% (0/1) | 0 | 100.0% (1/1) |" in report
+    assert "| Configuration | Accepted accuracy" not in report
+    assert "Test double only" in report
+
+
+@pytest.mark.parametrize(
+    "url,revision,key",
+    [
+        ("http://remote.invalid", "a" * 40, "fixture"),
+        ("https://private.invalid?token=fixture", "a" * 40, "fixture"),
+        ("https://private.invalid", "main", "fixture"),
+        ("https://private.invalid", "a" * 40, ""),
+    ],
+)
+def test_live_cli_validates_configuration_before_reading_files(
+    tmp_path, monkeypatch, url, revision, key
+):
+    from commander.document_intelligence.evaluate import main
+
+    monkeypatch.setenv("PATRAM_API_KEY", key)
+    with pytest.raises(SystemExit, match="PATRAM_"):
+        main(
+            [
+                "--out",
+                str(tmp_path / "out"),
+                "--suite",
+                "directory",
+                "--adapter",
+                "transformers",
+                "--patram-base-url",
+                url,
+                "--model-revision",
+                revision,
+            ]
+        )
+    assert not (tmp_path / "out").exists()
+
+
+def test_all_heldout_never_reads_public_test_data(tmp_path, monkeypatch):
+    from commander.document_intelligence import evaluate
+
+    monkeypatch.setattr(
+        evaluate, "load_cord_cases", lambda *args: pytest.fail("CORD test data read")
+    )
+    sample = next(c for c in evaluate.generate_synthetic_suite() if c.split == "heldout")
+    monkeypatch.setattr(evaluate, "generate_synthetic_suite", lambda seed: [sample])
+    evaluate.main(["--out", str(tmp_path), "--suite", "all", "--split", "heldout"])
+    assert "| heldout |" in (tmp_path / "report.md").read_text()
+
+
+@pytest.mark.parametrize(
+    "suite,split", [("cord", "dev"), ("directory", "heldout"), ("synthetic", "test")]
+)
+def test_invalid_split_fails_before_opening_documents(tmp_path, suite, split, capsys):
+    from commander.document_intelligence.evaluate import main
+
+    with pytest.raises(SystemExit):
+        main(["--out", str(tmp_path), "--suite", suite, "--split", split])
+    assert "--split" in capsys.readouterr().err
+
+
+def test_allow_private_https_and_loopback():
+    from commander.document_intelligence.evaluate import validate_live_settings
+
+    for url in ("http://127.0.0.1:8009", "http://[::1]:8009", "https://private.invalid"):
+        validate_live_settings(url, "a" * 40, "transformers", "fixture")
+    validate_live_settings("http://localhost:8000/v1", "a" * 40, "vllm", "")

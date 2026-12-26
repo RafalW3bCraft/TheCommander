@@ -9,6 +9,7 @@ import io
 import json
 import os
 import platform
+import re
 import statistics
 import subprocess
 import sys
@@ -18,6 +19,7 @@ from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from PIL import Image
 
@@ -25,7 +27,7 @@ from commander.document_intelligence.adapters import PatramAdapter, TestDoubleAd
 from commander.document_intelligence.adapters.base import PatramResult
 from commander.document_intelligence.adapters.patram_http import PatramHTTPAdapter
 from commander.document_intelligence.contracts import PatramExtraction
-from commander.document_intelligence.normalization import parse_amount
+from commander.document_intelligence.normalization import detect_currencies, parse_amount
 from commander.document_intelligence.policy import decide
 from commander.document_intelligence.preprocessing import (
     PageImage,
@@ -262,6 +264,7 @@ def _summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
             sum(row["normalized_correct"] for row in present) / len(present) if present else None
         ),
         "accepted": len(accepted),
+        "accepted_labeled": len(accepted_labeled),
         "accepted_correct": len(accepted_correct),
         "accepted_accuracy": (
             len(accepted_correct) / len(accepted_labeled) if accepted_labeled else None
@@ -304,8 +307,10 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 def _git_commit() -> str | None:
     try:
-        return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-    except Exception:
+        return subprocess.check_output(
+            ["git", "rev-parse", "--verify", "HEAD"], text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
         return None
 
 
@@ -347,6 +352,10 @@ def _write_jsonl(path: Path, rows: list[dict[str, Any]]):
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
+def _rate(count: int, total: int) -> str:
+    return f"{count / total:.1%} ({count}/{total})" if total else "N/A (0/0)"
+
+
 def _report(metrics: dict[str, Any], env: dict[str, Any], adapter_kind: str) -> str:
     lines = [
         "# Document Intelligence Evaluation",
@@ -366,31 +375,30 @@ def _report(metrics: dict[str, Any], env: dict[str, Any], adapter_kind: str) -> 
         )
     lines.extend(
         [
-            "| Configuration | Accepted accuracy | Accepted coverage | Incorrect accepts | Review rate | Abstain rate |",
-            "|---|---:|---:|---:|---:|---:|",
-        ]
-    )
-    for name, data in metrics.items():
-        lines.append(
-            f"| {name} | {data['accepted_accuracy']} | {data['accepted_coverage']} | "
-            f"{data['incorrect_accept_count']} | {data['review_rate']} | {data['abstain_rate']} |"
-        )
-    lines.extend(
-        [
-            "",
             "## Results by split",
             "",
-            "| Split | Method | Cases | Accepted | Correct accepts | Incorrect accepts | Review | Abstain | Reads |",
-            "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+            "| Split | Method | Accepted accuracy | Accepted coverage | Incorrect accepts | Review rate | Abstain rate | Reads |",
+            "|---|---|---:|---:|---:|---:|---:|---:|",
         ]
     )
     for name, data in metrics.items():
         for split, group in data["per_split"].items():
+            accepted = group["accepted_labeled"]
+            total = group["total"]
             lines.append(
-                f"| {split} | {name} | {group['total']} | {group['accepted']} | "
-                f"{group['accepted_correct']} | {group['incorrect_accept_count']} | "
-                f"{group['review_count']} | {group['abstain_count']} | {group['model_calls']} |"
+                f"| {split} | {name} | {_rate(group['accepted_correct'], accepted)} | "
+                f"{_rate(accepted, group['labeled_total'])} | {group['incorrect_accept_count']} | "
+                f"{_rate(group['review_count'], total)} | {_rate(group['abstain_count'], total)} | "
+                f"{group['model_calls']} |"
             )
+    lines.extend(
+        [
+            "",
+            "Accuracy measures correct answers among labelled accepts. Coverage measures labelled "
+            "accepts among labelled cases. Review and abstention rates include all cases. N/A means "
+            "the denominator is zero. Reads are per method. The two reread methods share model calls.",
+        ]
+    )
     if any(data.get("unlabeled_count") for data in metrics.values()):
         lines.extend(
             [
@@ -522,18 +530,27 @@ def _parse_label(value: Any, name: str) -> tuple[Decimal | None, str | None]:
     currency = None
     amount_value = value
     if isinstance(value, dict):
-        amount_value = value.get("amount")
+        if "amount" not in value:
+            raise SystemExit(f"Missing amount key in label for {name}")
+        amount_value = value["amount"]
         currency = value.get("currency")
+        if currency is not None:
+            if not isinstance(currency, str) or not re.fullmatch(r"[a-zA-Z]{3}", currency):
+                raise SystemExit(f"Invalid currency label for {name}")
+            currency = currency.upper()
         if amount_value is None:
-            return None, str(currency).upper() if currency else None
+            return None, currency
     if isinstance(amount_value, (int, float)):
         amount_value = str(amount_value)
     if not isinstance(amount_value, str):
         raise SystemExit(f"Invalid label for {name}: expected amount string/number, object or null")
+    units = detect_currencies(amount_value)
+    if len(units) > 1 or (units and currency and currency not in units):
+        raise SystemExit(f"Contradictory currencies in label for {name}")
     parsed = parse_amount(amount_value, default_currency=currency)
     if parsed.value is None or parsed.ambiguous:
         raise SystemExit(f"Invalid amount label for {name}: {amount_value!r}")
-    return parsed.value, (str(currency).upper() if currency else parsed.currency)
+    return parsed.value, parsed.currency
 
 
 def load_directory_cases(
@@ -595,12 +612,38 @@ def load_directory_cases(
     return cases
 
 
+def validate_live_settings(base_url: str, revision: str, adapter: str, api_key: str) -> None:
+    """Reject unsafe or incomplete configuration before sending images or bearer keys."""
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise SystemExit("PATRAM_MODEL_REVISION must pin a 40-character commit SHA")
+    try:
+        url = urlsplit(base_url)
+        port = url.port
+    except ValueError:
+        raise SystemExit("Invalid PATRAM_BASE_URL") from None
+    if (
+        not url.hostname
+        or url.username is not None
+        or url.password is not None
+        or url.query
+        or url.fragment
+        or port == 0
+        or any(char.isspace() for char in base_url)
+    ):
+        raise SystemExit("Use a clean PATRAM_BASE_URL without credentials, query or fragment")
+    if url.scheme != "https" and not (
+        url.scheme == "http" and url.hostname in {"localhost", "127.0.0.1", "::1"}
+    ):
+        raise SystemExit("Use HTTPS for a remote PATRAM_BASE_URL")
+    if adapter == "transformers" and not api_key.strip():
+        raise SystemExit("The private runtime requires PATRAM_API_KEY")
+
+
 def build_live_adapter(args) -> PatramAdapter:
     base_url = args.patram_base_url or os.environ.get("PATRAM_BASE_URL", "")
     api_key = args.patram_api_key or os.environ.get("PATRAM_API_KEY", "")
     revision = args.model_revision or os.environ.get("PATRAM_MODEL_REVISION", "")
-    if not base_url or not revision:
-        raise SystemExit("Live evaluation requires --patram-base-url/--model-revision or env vars")
+    validate_live_settings(base_url, revision, args.adapter, api_key)
     mode = "patram_vllm" if args.adapter == "vllm" else "patram_transformers"
     return PatramHTTPAdapter(
         mode=mode,
@@ -639,6 +682,10 @@ def main(argv: list[str] | None = None):
         parser.error("limit must be positive")
     if args.suite == "all" and args.limit:
         parser.error("run each suite separately when using --limit")
+    if args.suite in ("cord", "directory") and args.split not in ("all", "test"):
+        parser.error("CORD and directory cases support only --split test or all")
+    if args.suite == "synthetic" and args.split == "test":
+        parser.error("Synthetic cases support only --split dev, heldout or all")
     adapter_kind = "test_double" if args.adapter == "test-double" else f"patram_{args.adapter}"
     adapter = None if adapter_kind == "test_double" else build_live_adapter(args)
     revision = (
@@ -648,7 +695,7 @@ def main(argv: list[str] | None = None):
     )
 
     cases: list[EvalCase] = []
-    if args.suite in ("synthetic", "all"):
+    if args.suite in ("synthetic", "all") and args.split != "test":
         synthetic = generate_synthetic_suite(args.seed)
         if args.split != "all":
             synthetic = [case for case in synthetic if case.split == args.split]
@@ -667,7 +714,7 @@ def main(argv: list[str] | None = None):
             )
             for case in synthetic
         )
-    if args.suite in ("cord", "all"):
+    if args.suite in ("cord", "all") and args.split in ("all", "test"):
         if not args.cord_root:
             raise SystemExit("--cord-root is required for CORD v2 evaluation")
         cases.extend(load_cord_cases(args.cord_root, args.limit))

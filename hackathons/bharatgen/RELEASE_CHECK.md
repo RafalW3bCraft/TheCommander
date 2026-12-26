@@ -10,6 +10,8 @@
 - Switching projects clears pending file and review state. Reviewers can filter by decision. The upload panel explains permitted samples.
 - PNG and JPEG are the only accepted raster decoders. Check dimensions before decoding, and limit PDF raster dimensions. The private runtime now requires a bearer key, serializes model initialization and rejects revision mismatch.
 - A cancellation during a model read now prevents publishing the late decision. Evidence and job completion share a transaction. Disabled document workers no longer advertise a heartbeat.
+- The evaluation report separates accuracy, coverage and review rates by split with explicit denominators. Held-out runs exclude CORD. Judge labels with a missing amount key or conflicting currency are rejected.
+- The live submission script requires a Git revision and checks tracked files for changes. The evaluation CLI checks endpoint transport and pinned revision before sending any documents.
 
 ## Release risks
 

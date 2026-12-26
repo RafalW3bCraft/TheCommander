@@ -43,7 +43,7 @@ if [ "$SUITE" = "directory" ] && [ -z "${INPUT_DIR:-}" ]; then
   echo "SUITE=directory requires INPUT_DIR." >&2
   exit 2
 fi
-if [ "$SUITE" = "cord" ] || [ "$SUITE" = "all" ]; then
+if [[ "$SUITE" == cord || ( "$SUITE" == all && "${SPLIT:-all}" != dev && "${SPLIT:-all}" != heldout ) ]]; then
   if [ -z "${CORD_ROOT:-}" ]; then
     echo "SUITE=$SUITE requires CORD_ROOT (exported CORD v2 test split)." >&2
     exit 2
