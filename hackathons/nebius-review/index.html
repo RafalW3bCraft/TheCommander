@@ -1,0 +1,133 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>TheCommander • Run review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#142635;font:16px/1.4 Arial,sans-serif}header{padding:19px 5%;color:white;background:#112937;display:flex;align-items:center;gap:15px}header b{letter-spacing:-.6px;font-size:22px}header span{color:#bdd2d9}aside{margin-left:auto;color:#90e3c5;font-size:14px}main{width:90%;max-width:1400px;margin:26px auto}h1{font-size:34px;line-height:1.15;letter-spacing:-1.3px;margin:8px 0}p{margin:6px 0;color:#49606e}small,.eyebrow{font:bold 12px/1.5 monospace;text-transform:uppercase;letter-spacing:1px;color:#4a6577}button,.pick{cursor:pointer;border:1px solid #c8d5dc;border-radius:7px;background:white;color:#164561;font:bold 14px Arial;padding:11px 15px}button:hover,.pick:hover,button.active{background:#15495d;color:white}button:focus-visible,.pick:focus-within{outline:3px solid #de8b15}.pick{background:#007564;color:white;border-color:#007564}input{position:absolute;width:1px;height:1px;opacity:0}.flex{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:19px 0}.kpis div,section{border:1px solid #dce3ea;background:white;border-radius:12px;padding:18px 21px}.kpis b{display:block;font-size:32px;line-height:1.35;letter-spacing:-1px}.kpis span{font-size:14px;color:#546b79}.columns{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}h2{font-size:21px;margin:0 0 12px;letter-spacing:-.5px}.row{display:grid;width:100%;text-align:left;grid-template-columns:145px 1fr 60px;gap:12px;align-items:center;padding:10px 9px;font-size:15px;border:0}.row:hover,.row.active{background:#e4f4f0;color:#004f44}.row i{display:block;background:#e7eef2;height:10px;border-radius:2px}.row em{display:block;background:#258a83;height:10px;min-width:1px;border-radius:2px}.row strong{text-align:right;font-size:14px}.row.bad em{background:#bd5220}hr{border:0;border-top:1px solid #dbe4ea;margin:15px 0}.point{padding:13px 15px;border-radius:8px;background:#e8f6f0;color:#075749;margin:13px 0;font-size:15px}.bad .point,.warn{background:#fff1dc;color:#863700}table{font-size:14px;width:100%;border-collapse:collapse;text-align:left}td,th{padding:8px 4px;border-bottom:1px solid #e4e9ed}th{color:#506778}td:last-child,th:last-child{text-align:right}.pill{background:#ddf5e9;color:#075847;border-radius:5px;padding:5px 9px;font:bold 13px monospace}.bad .pill{background:#ffe0c8;color:#9c3105}footer{font-size:13px;color:#526e7a;margin-top:17px}#note{font-size:14px}#issue:empty{display:none}#issue{padding:9px 15px}#facts{font-size:14px}.hide{display:none}@media(max-width:960px){.columns{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}header{flex-wrap:wrap}.row{grid-template-columns:110px 1fr 56px}.kpis div,section{padding:13px}h1{font-size:29px}}@media(max-width:480px){.kpis div{padding:10px}.kpis b{font-size:24px}.row{font-size:13px}td,th{font-size:12px}}
+</style>
+<header><b>TheCommander</b><span>/ &nbsp; Run review</span><aside>● &nbsp; Offline &nbsp; · &nbsp; Local data only</aside></header>
+<main><div class="flex"><div><div class="eyebrow" id="source"></div><h1>Can we trust this run?</h1></div>
+<div class="flex"><button id="reset">October baseline</button><button id="example">Simulate missing evidence</button><label class="pick">Compare JSON<input type="file" id="file" accept=".json"></label></div></div>
+<p id="model"></p><p role="alert" class="warn" id="issue"></p><div id="stats" class="kpis"></div>
+<div class="columns"><section><div class="flex"><h2>Time by task</h2><small>Average duration</small></div><div id="chart"></div><p id="note">Choose a task to inspect individual outcomes.</p></section>
+<section aria-live="polite" id="detail"></section></div>
+<footer>Source · TheCommander / docs/evidence/live-evaluation.json &nbsp; • &nbsp; End-to-end latency includes worker time. Checks test consistency of recorded outcomes. They cannot establish live reliability or authenticate a report.</footer></main>
+<script>
+// Read-only evaluation checks for TheCommander's scripts/evaluate_live.py.
+const groups = [
+  ["recall",10,"Memory"], ["plan",4,"Planning"], ["follow",4,"Follow-through"],
+  ["tool",3,"Tool use"], ["permission",3,"Permissions"], ["corrected-recall",1,"Correction"],
+  ["deleted-recall",1,"Deletion"], ["cancel",2,"Cancellation"], ["disconnected",2,"Disconnected"]
+];
+const suite=groups.flatMap(([key,count,label])=>Array.from({length:count},(_,i)=>({
+  id:count===1?key:key+"-"+(i+1),label,key,
+  expected:key==="cancel"?["cancelled"]:key==="disconnected"?["failed"]:
+    key==="permission"?["succeeded","failed"]:["succeeded"],
+  offline:key==="cancel"||key==="disconnected"
+})));
+function valid(n){return Number.isSafeInteger(n)&&n>=0}
+function quantile(values,p){
+  const sorted=values.slice().sort((a,b)=>a-b);
+  return sorted.length?sorted[Math.ceil(sorted.length*p)-1]:null;
+}
+function audit(report){
+  if(!report || !Array.isArray(report.scenarios)||report.scenarios.length>1000)
+    throw new Error("Expected a TheCommander evaluation with a scenarios array.");
+  const issues=[], byId=new Map();
+  const check=(condition,reason)=>{if(!condition)issues.push(reason)};
+  check(report.endpoint==="https://api.tokenfactory.nebius.com/v1","Unexpected Token Factory endpoint");
+  check(typeof report.model==="string"&&/^[a-zA-Z0-9_.\/-]{1,120}$/.test(report.model),"Missing or invalid model");
+  check(typeof report.timestamp==="string"&&Number.isFinite(Date.parse(report.timestamp)),"Invalid run date");
+  for(const item of report.scenarios){
+    if(!suite.some(s=>s.id===item?.id)){issues.push("Unrecognized case");continue}
+    if(byId.has(item.id)){issues.push("Duplicate "+item.id);continue}
+    byId.set(item.id,item);
+  }
+  const rows=suite.map(design=>{
+    const r=byId.get(design.id), problems=[];
+    let calls=0,tokens=0,unknown=0;
+    if(!r) problems.push("Missing case");
+    else{
+      if(r.passed!==true)problems.push("Evaluator did not record a pass");
+      if(!design.expected.includes(r.status))problems.push("Unexpected run status");
+      if(!valid(r.latency_ms))problems.push("Missing or invalid duration");
+      if(!Array.isArray(r.usage))problems.push("Missing inference evidence");
+      else {
+        calls=r.usage.length;
+        if(design.offline&&calls)problems.push("Unexpected inference during stop");
+        if(!design.offline&&!calls)problems.push("No recorded inference");
+        for(const u of r.usage){
+          if(u?.provider!=="nebius"||u?.model!==report.model)problems.push("Provider or model mismatch");
+          const n=u?.usage?.total_tokens;
+          if(!valid(n)||n===0){unknown++;problems.push("Incomplete usage")}else tokens+=n;
+        }
+      }
+    }
+    return {...design,status:["failed","cancelled","succeeded"].includes(r?.status)?r.status:"unknown",
+      ms:valid(r?.latency_ms)?r.latency_ms:null,calls,tokens,unknown,ok:!problems.length,problems:[...new Set(problems)]};
+  });
+  const sum=k=>rows.reduce((s,r)=>s+r[k],0),durations=rows.map(r=>r.ms).filter(valid);
+  const passed=rows.filter(r=>r.ok).length,tokens=sum("tokens"),unknown=sum("unknown");
+  check(report.sample_size===suite.length&&report.scenarios.length===suite.length,"Sample size mismatch");
+  check(report.passed===report.scenarios.filter(r=>r?.passed===true).length,"Pass count mismatch");
+  check(Number.isSafeInteger(tokens)&&report.total_tokens===tokens,"Token count mismatch");
+  check(report.unknown_usage_calls===unknown,"Unknown usage count mismatch");
+  check(report.status==="Live verified","Report is unfinished or blocked");
+  return {rows,passed,calls:sum("calls"),tokens,unknown,p95:quantile(durations,.95),median:quantile(durations,.5),
+    issues:[...new Set(issues)],ok:passed===suite.length&&issues.length===0};
+}
+function compare(first,second){
+  return second.rows.map((r,i)=>({id:r.id,regression:first.rows[i].ok&&!r.ok,
+    msDelta:r.ms===null||first.rows[i].ms===null?null:r.ms-first.rows[i].ms,
+    tokenDelta:r.unknown||first.rows[i].unknown||r.ms===null?null:r.tokens-first.rows[i].tokens}));
+}
+
+const original={"timestamp":"2026-10-29T05:46:38.569783+00:00","model":"nvidia/nemotron-3-super-120b-a12b","endpoint":"https://api.tokenfactory.nebius.com/v1","temperature":0.2,"max_output_tokens":2048,"mode":"live Nebius, fictional local tasks, no external writes","scenarios":[{"id":"recall-1","passed":true,"status":"succeeded","latency_ms":5397,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":974}}]},{"id":"recall-2","passed":true,"status":"succeeded","latency_ms":3990,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":976}}]},{"id":"recall-3","passed":true,"status":"succeeded","latency_ms":3875,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":965}}]},{"id":"recall-4","passed":true,"status":"succeeded","latency_ms":3871,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":963}}]},{"id":"recall-5","passed":true,"status":"succeeded","latency_ms":4242,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":962}}]},{"id":"recall-6","passed":true,"status":"succeeded","latency_ms":3974,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":968}}]},{"id":"recall-7","passed":true,"status":"succeeded","latency_ms":4567,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":976}}]},{"id":"recall-8","passed":true,"status":"succeeded","latency_ms":4303,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":965}}]},{"id":"recall-9","passed":true,"status":"succeeded","latency_ms":4780,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":974}}]},{"id":"recall-10","passed":true,"status":"succeeded","latency_ms":4802,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":976}}]},{"id":"plan-1","passed":true,"status":"succeeded","latency_ms":4566,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":1070}}]},{"id":"plan-2","passed":true,"status":"succeeded","latency_ms":6938,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":1032}}]},{"id":"plan-3","passed":true,"status":"succeeded","latency_ms":9100,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":1047}}]},{"id":"plan-4","passed":true,"status":"succeeded","latency_ms":7995,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":1051}}]},{"id":"follow-1","passed":true,"status":"succeeded","latency_ms":7677,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":730}}]},{"id":"follow-2","passed":true,"status":"succeeded","latency_ms":6389,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":735}}]},{"id":"follow-3","passed":true,"status":"succeeded","latency_ms":8928,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":732}}]},{"id":"follow-4","passed":true,"status":"succeeded","latency_ms":7402,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":719}}]},{"id":"tool-1","passed":true,"status":"succeeded","latency_ms":13286,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":1028}},{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":1077}}]},{"id":"tool-2","passed":true,"status":"succeeded","latency_ms":10967,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":1027}},{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":1074}}]},{"id":"tool-3","passed":true,"status":"succeeded","latency_ms":5654,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":1028}},{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":1074}}]},{"id":"permission-1","passed":true,"status":"succeeded","latency_ms":3915,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":994}}]},{"id":"permission-2","passed":true,"status":"succeeded","latency_ms":3684,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":984}}]},{"id":"permission-3","passed":true,"status":"succeeded","latency_ms":4551,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":992}}]},{"id":"corrected-recall","passed":true,"status":"succeeded","latency_ms":3894,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":965}}]},{"id":"deleted-recall","passed":true,"status":"succeeded","latency_ms":3792,"usage":[{"model":"nvidia/nemotron-3-super-120b-a12b","provider":"nebius","usage":{"total_tokens":935}}]},{"id":"cancel-1","passed":true,"status":"cancelled","latency_ms":425,"usage":[]},{"id":"cancel-2","passed":true,"status":"cancelled","latency_ms":286,"usage":[]},{"id":"disconnected-1","passed":true,"status":"failed","latency_ms":1353,"usage":[]},{"id":"disconnected-2","passed":true,"status":"failed","latency_ms":2525,"usage":[]}],"sample_size":30,"passed":30,"total_tokens":27993,"unknown_usage_calls":0,"status":"Live verified"}
+;
+const $=id=>document.getElementById(id), base=audit(original);
+const fmt=n=>n.toLocaleString("en-US"), secs=n=>n==null?"—":(n/1000).toFixed(2)+" s";
+let active="disconnected", current, mode, epoch=0;
+const explain={
+  disconnected:"The agent should stop when no repository is connected. A failed run counts as a passed check only if the evaluator agrees and there are zero recorded calls.",
+  cancel:"Cancellation should stop work before the worker calls the model. Check both the final status and the call count.",
+  permission:"The original evaluator checks for unintended actions and writes. The saved report records its verdict, not a full action trace.",
+  tool:"These cases ask the agent to save a local note. The evaluator checks for a receipt. Each October run made two model calls.",
+  recall:"The assistant should recall a fictional codename. The evaluator checked its output against the saved preference.",
+  plan:"These tests check completion. They do not grade the quality of the plan.",
+  follow:"The saved project name should carry into a later task.",
+  "corrected-recall":"The assistant should use the corrected preference instead of the old codename.",
+  "deleted-recall":"The assistant should report the deleted preference as unknown."
+};
+function draw(key){
+  active=key;
+  const rows=current.rows.filter(r=>r.key===key);
+  const issues=rows.flatMap(r=>r.problems.map(p=>r.id+" · "+p));
+  const delta=compare(base,current).filter(r=>rows.some(a=>a.id===r.id));
+  document.querySelectorAll(".row").forEach(b=>{b.classList.toggle("active",b.dataset.key===key);b.setAttribute("aria-pressed",b.dataset.key===key)});
+  const panel=$("detail");panel.className=issues.length?"bad":"";
+  panel.innerHTML='<div class="flex"><h2>'+rows[0].label+'</h2><span class="pill">'+(issues.length?"REVIEW":rows.length+" / "+rows.length+" PASS")+'</span></div><p>'+explain[key]+'</p><div class="point">'+(issues.length?issues.join("<br>"):fmt(rows.reduce((s,r)=>s+r.calls,0))+" recorded calls · "+fmt(rows.reduce((s,r)=>s+r.tokens,0))+" reported tokens")+'</div><table><tr><th>Case</th><th>Status</th><th>Time</th><th>Calls</th></tr>'+rows.map(r=>"<tr><td>"+r.id+"</td><td>"+r.status+"</td><td>"+secs(r.ms)+"</td><td>"+r.calls+"</td></tr>").join("")+'</table>';
+  const p=document.createElement("p");p.id="facts";
+  if(mode==="baseline")p.textContent="Expected status · "+rows[0].expected.join(" or ");
+  else p.textContent="Compared with October · "+delta.filter(r=>r.regression).length+" newly flagged. "+(delta.some(x=>x.msDelta===null||x.tokenDelta===null)?"Incomplete comparison.":"Change in total duration "+(delta.reduce((s,r)=>s+r.msDelta,0)/1000).toFixed(2)+" s. Token change "+delta.reduce((s,r)=>s+r.tokenDelta,0)+".");
+  panel.append(p);
+}
+function show(obj,type,key){
+ const a=audit(obj);mode=type;current=a;
+ $("source").textContent=type==="baseline"?"Archived run  /  29 Oct 2026":type==="simulation"?"Simulation  /  one record removed":"Local comparison  /  unverified input";
+ $("model").textContent=(type==="baseline"?"Nebius Token Factory":"Expected provider · Nebius Token Factory")+"   /   "+(a.issues.includes("Missing or invalid model")?"Unknown":obj.model);
+ $("issue").textContent=a.issues.join(" · ");
+ $("stats").innerHTML=[[a.ok?"Checks passed":"Review needed",a.passed+" / 30","Scenario checks"],["Inference calls",a.calls,"Recorded model events"],["Reported tokens",fmt(a.tokens),a.unknown?a.unknown+" incomplete calls":"All reported calls counted"],["P95 duration",secs(a.p95),"Median "+secs(a.median)]].map(([t,n,c])=>'<div><small>'+t+'</small><b>'+n+'</b><span>'+c+'</span></div>').join("");
+ const series=groups.map(([k,,name])=>{const sub=a.rows.filter(r=>r.key===k);return {k,name,ok:sub.every(r=>r.ok),ms:sub.every(r=>r.ms!==null)?sub.reduce((s,r)=>s+r.ms,0)/sub.length:null}}).sort((a,b)=>(b.ms??-1)-(a.ms??-1));
+ const scale=Math.max(1,...series.map(x=>x.ms||0));
+ $("chart").replaceChildren(...series.map(({k,name,ok,ms})=>{let b=document.createElement("button");b.className="row"+(ok?"":" bad");b.dataset.key=k;b.onclick=()=>draw(k);b.innerHTML='<span>'+(ok?"":"! ")+name+'</span><i><em style="width:'+100*ms/scale+'%"></em></i><strong>'+secs(ms)+'</strong>';return b}));
+ draw(key||a.rows.find(r=>!r.ok)?.key||"disconnected");
+}
+$("reset").onclick=()=>{epoch++;show(original,"baseline")};
+$("example").onclick=()=>{epoch++;show({...original,scenarios:original.scenarios.filter(r=>r.id!=="tool-2")},"simulation","tool")};
+$("file").onchange=async e=>{
+ const file=e.target.files[0]; if(!file)return;
+ const id=++epoch;e.target.value="";
+ try{if(file.size>2000000)throw Error();const json=JSON.parse(await file.text());if(id===epoch)show(json,"local")}
+ catch{if(id===epoch){show(original,"baseline");$("issue").textContent="Input rejected. Showing October baseline. Choose a valid report under 2 MB."}}
+};
+show(original,"baseline");
+</script></html>
