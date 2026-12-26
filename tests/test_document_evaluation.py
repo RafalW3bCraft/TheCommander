@@ -55,6 +55,21 @@ def test_test_double_cli_labels_fixture_results(tmp_path):
     metrics = json.loads((out / "metrics.json").read_text())
     assert metrics["adapter_kind"] == "test_double"
     assert "not Patram model accuracy" in metrics["disclaimer"]
+    pairs = metrics["paired_comparisons"]
+    assert set(pairs) == {"dev", "heldout"}
+    for split, comparisons in pairs.items():
+        assert set(comparisons) == {"A_raw_single_pass", "B_focused_reread"}
+        verified = metrics["baselines"]["C_commander_verified"]["per_split"][split]
+        for method, counts in comparisons.items():
+            assert counts["labelled_pairs"] == 30
+            baseline = metrics["baselines"][method]["per_split"][split]
+            assert baseline["incorrect_accept_count"] == (
+                counts["wrong_held"] + counts["wrong_corrected"] + counts["wrong_retained"]
+            )
+            assert (
+                verified["incorrect_accept_count"] == counts["wrong_retained"] + counts["new_wrong"]
+            )
+    assert "What changed on the same bills?" in (out / "report.md").read_text()
     assert (out / "predictions.jsonl").is_file()
     assert (out / "normalized.jsonl").is_file()
     assert (out / "failures.jsonl").is_file()
@@ -157,3 +172,70 @@ def test_directory_cli_prints_report_and_marks_custom_cases(tmp_path, capsys):
     metrics = json.loads((out / "metrics.json").read_text())
     assert metrics["baselines"]["C_commander_verified"]["unlabeled_count"] == 1
     assert '"source": "bill.png"' in (out / "predictions.jsonl").read_text()
+
+
+def test_matched_comparisons_track_new_errors_and_lost_correct_accepts():
+    from commander.document_intelligence.evaluate import paired_comparisons
+
+    def readings(case, split, raw, focus, verified, labeled=True):
+        return [
+            dict(
+                case_id=case,
+                split=split,
+                baseline=baseline,
+                labeled=labeled,
+                ground_truth="120" if labeled else None,
+                ground_truth_currency="INR" if labeled else None,
+                status="ACCEPT" if result in ("bad", "good") else result,
+                incorrect_accept=result == "bad" and labeled,
+                accepted_correct=result == "good" and labeled,
+            )
+            for baseline, result in zip(
+                ["A_raw_single_pass", "B_focused_reread", "C_commander_verified"],
+                [raw, focus, verified],
+                strict=True,
+            )
+        ]
+
+    rows = (
+        readings("a", "heldout", "bad", "REVIEW", "REVIEW")
+        + readings("b", "heldout", "good", "good", "ABSTAIN")
+        + readings("c", "heldout", "REVIEW", "bad", "bad")
+        + readings("d", "dev", "bad", "bad", "good")
+        + readings("e", "test", "good", "good", "good", False)
+    )
+    pairs = paired_comparisons(rows[::-1])
+    assert pairs["heldout"]["A_raw_single_pass"] == {
+        "labelled_pairs": 3,
+        "wrong_held": 1,
+        "wrong_corrected": 0,
+        "new_wrong": 1,
+        "wrong_retained": 0,
+        "correct_held": 1,
+    }
+    assert pairs["heldout"]["B_focused_reread"]["wrong_retained"] == 1
+    assert pairs["dev"]["A_raw_single_pass"]["wrong_corrected"] == 1
+    assert "test" not in pairs
+
+
+def test_incomplete_or_mixed_method_records_cannot_enter_the_report():
+    import pytest
+
+    from commander.document_intelligence.evaluate import paired_comparisons
+
+    row = dict(
+        case_id="case",
+        split="dev",
+        baseline="A_raw_single_pass",
+        labeled=True,
+        ground_truth="100",
+        ground_truth_currency="INR",
+        status="REVIEW",
+        incorrect_accept=False,
+        accepted_correct=False,
+    )
+    b = dict(row, baseline="B_focused_reread")
+    c = dict(row, baseline="C_commander_verified")
+    for invalid in ([row, b], [row, b, c, b], [row, b, dict(c, ground_truth="99")]):
+        with pytest.raises(ValueError):
+            paired_comparisons(invalid)

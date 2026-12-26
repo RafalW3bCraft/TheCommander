@@ -361,7 +361,62 @@ def _rate(count: int, total: int) -> str:
     return f"{count / total:.1%} ({count}/{total})" if total else "N/A (0/0)"
 
 
-def _report(metrics: dict[str, Any], env: dict[str, Any], adapter_kind: str) -> str:
+def paired_comparisons(rows: list[dict[str, Any]]) -> dict[str, dict[str, dict[str, int]]]:
+    """Compare C to each alternative on the same labelled documents within each split."""
+    alternatives = ("A_raw_single_pass", "B_focused_reread")
+    verified = "C_commander_verified"
+    cases: dict[tuple[str, str], dict[str, dict[str, Any]]] = {}
+    for row in rows:
+        methods = cases.setdefault((row["split"], row["case_id"]), {})
+        if row["baseline"] in methods:
+            raise ValueError("Duplicate method for an evaluation case")
+        methods[row["baseline"]] = row
+
+    pairs: dict[str, dict[str, dict[str, int]]] = {}
+    for (split, _), methods in cases.items():
+        if set(methods) != {*alternatives, verified}:
+            raise ValueError("Expected exactly one result per method for each case")
+        current = methods[verified]
+        for key in ("labeled", "ground_truth", "ground_truth_currency"):
+            if any(row[key] != current[key] for row in methods.values()):
+                raise ValueError("Inconsistent labels across methods for an evaluation case")
+        if not current["labeled"]:
+            continue
+        held = current["status"] != "ACCEPT"
+        for name in alternatives:
+            other = methods[name]
+            counts = pairs.setdefault(split, {}).setdefault(
+                name,
+                dict(
+                    labelled_pairs=0,
+                    wrong_held=0,
+                    wrong_corrected=0,
+                    new_wrong=0,
+                    wrong_retained=0,
+                    correct_held=0,
+                ),
+            )
+            counts["labelled_pairs"] += 1
+            if other["incorrect_accept"]:
+                if held:
+                    counts["wrong_held"] += 1
+                elif current["accepted_correct"]:
+                    counts["wrong_corrected"] += 1
+                else:
+                    counts["wrong_retained"] += 1
+            elif current["incorrect_accept"]:
+                counts["new_wrong"] += 1
+            if other["accepted_correct"] and held:
+                counts["correct_held"] += 1
+    return pairs
+
+
+def _report(
+    metrics: dict[str, Any],
+    env: dict[str, Any],
+    adapter_kind: str,
+    pairs: dict[str, dict[str, dict[str, int]]] | None = None,
+) -> str:
     lines = [
         "# Document Intelligence Evaluation",
         "",
@@ -404,6 +459,27 @@ def _report(metrics: dict[str, Any], env: dict[str, Any], adapter_kind: str) -> 
             "the denominator is zero. Reads are per method. C shares B’s crop only when the first read returns a candidate.",
         ]
     )
+    if pairs:
+        lines.extend(
+            [
+                "",
+                "## What changed on the same bills?",
+                "",
+                "Each row compares C with one baseline on labelled bills. Held means C requested "
+                "review or abstained. Corrected means C accepted the right answer. New errors are "
+                "wrong accepts by C on bills where the baseline made no wrong accept.",
+                "",
+                "| Split | Baseline | Bills | Wrong held | Wrong corrected | Still wrong | New errors | Correct held |",
+                "|---|---|---:|---:|---:|---:|---:|---:|",
+            ]
+        )
+        for split, comparisons in sorted(pairs.items()):
+            for method, counts in comparisons.items():
+                lines.append(
+                    f"| {split} | {method} | {counts['labelled_pairs']} | {counts['wrong_held']} | "
+                    f"{counts['wrong_corrected']} | {counts['wrong_retained']} | "
+                    f"{counts['new_wrong']} | {counts['correct_held']} |"
+                )
     if any(data.get("unlabeled_count") for data in metrics.values()):
         lines.extend(
             [
@@ -424,6 +500,7 @@ def _report(metrics: dict[str, Any], env: dict[str, Any], adapter_kind: str) -> 
 
 
 def _write_outputs(out_dir: Path, rows, metrics, env, adapter_kind: str, results_path: Path | None):
+    pairs = paired_comparisons(rows)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "config.json").write_text(json.dumps(env, indent=2) + "\n")
     (out_dir / "environment.json").write_text(json.dumps(env, indent=2) + "\n")
@@ -450,9 +527,10 @@ def _write_outputs(out_dir: Path, rows, metrics, env, adapter_kind: str, results
         ),
         "adapter_kind": adapter_kind,
         "baselines": metrics,
+        "paired_comparisons": pairs,
     }
     (out_dir / "metrics.json").write_text(json.dumps(metrics_payload, indent=2) + "\n")
-    report = _report(metrics, env, adapter_kind)
+    report = _report(metrics, env, adapter_kind, pairs)
     (out_dir / "report.md").write_text(report)
     if results_path:
         if adapter_kind == "test_double":

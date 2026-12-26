@@ -50,6 +50,8 @@ Use an explicit `null` for a known missing total. Omit the document key when the
 
 Read held-out Indian results separately from development and CORD. The Markdown table gives rates and underlying counts for each split. N/A means the denominator was zero. Use `metrics.json` for the complete aggregate and per-category breakdown. The counts of requests for each method describe the cost of running that method alone. The evaluation reuses the full-page and cropped reads.
 
+Use the second table to compare C with A and B on the same labelled bills. For each baseline, its wrong accepts equal `wrong_held + wrong_corrected + wrong_retained`. C’s wrong accepts equal `wrong_retained + new_wrong`. A held bill went to review or abstention. Read `correct_held` alongside errors caught to see how often C held back a previously correct answer. These counts are in `metrics.json` under `paired_comparisons`. The table excludes unlabelled bills. Duplicate, missing or inconsistent method records stop report generation.
+
 For a held-out rehearsal, run `SUITE=all SPLIT=heldout ./hackathons/bharatgen/run_evaluation.sh`. This selects only the 30 held-out bills and requires no CORD export. With the default scripted adapter these numbers check the harness only. CORD and directory suites use the test split.
 
 ## CORD v2 public benchmark

@@ -15,9 +15,34 @@ npm --prefix frontend run lint
 npm --prefix frontend run build
 npm --prefix frontend run test:e2e
 npm --prefix frontend run test:e2e:bootstrap
-uv run pip-audit --local --skip-editable --timeout 60
-uv sync --project memory_service --frozen
-memory_site_packages="$(memory_service/.venv/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')"
-uv run pip-audit --path "$memory_site_packages" --skip-editable --timeout 60
-npm --prefix frontend audit --audit-level=high
-uv run python scripts/scan_secrets.py
+# Report every independent security check, then fail the release if any failed.
+# A failed memory setup must never fall back to scanning an unrelated environment.
+audit_memory() {
+  local packages
+  uv sync --project memory_service --frozen || return 1
+  packages="$(memory_service/.venv/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')" || return 1
+  [[ -n "$packages" ]] || return 1
+  uv run pip-audit --path "$packages" --skip-editable --timeout 60
+}
+
+failed=()
+run_check() {
+  local label="$1"
+  shift
+  printf '\nChecking %s\n' "$label"
+  if "$@"; then
+    printf 'Passed %s\n' "$label"
+  else
+    failed+=("$label")
+    printf 'Failed %s\n' "$label" >&2
+  fi
+}
+
+run_check application-dependencies uv run pip-audit --local --skip-editable --timeout 60
+run_check memory-dependencies audit_memory
+run_check frontend-dependencies npm --prefix frontend audit --audit-level=high
+run_check configured-secrets uv run python scripts/scan_secrets.py
+if (( ${#failed[@]} )); then
+  printf 'Release blocked by %s\n' "${failed[*]}" >&2
+  exit 1
+fi

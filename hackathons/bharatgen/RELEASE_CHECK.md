@@ -5,7 +5,7 @@
 ## What changed
 
 - Receipt checks now hold contradictory currencies, uncertain numbers, missing crop targets, inconsistent printed evidence and instruction-like text for review. Manual corrections must use an unambiguous amount and a matching currency.
-- The single-pass cost counts only the first read. The other methods reuse both calls. An absent required currency no longer counts as correct. The report separates development, held-out and test counts.
+- The single-pass cost counts only the first read. B always uses the crop. C uses it when the worker would request it. An absent required currency no longer counts as correct. The report separates development, held-out and test counts.
 - The benchmark generator prints the inconsistent line amount, and the supplier heading is readable. The pinned CORD export was checked independently. See [dataset notes](DATASET.md).
 - Switching projects clears pending file and review state. Reviewers can filter by decision. The upload panel explains permitted samples.
 - PNG and JPEG are the only accepted raster decoders. Check dimensions before decoding, and limit PDF raster dimensions. The private runtime now requires a bearer key, serializes model initialization and rejects revision mismatch.
@@ -14,6 +14,8 @@
 - The live submission script requires a Git revision and checks tracked files for changes. The evaluation CLI checks endpoint transport and pinned revision before sending any documents.
 - The amount parser preserves leading decimals and rejects signed totals, conflicting currencies and malformed grouping for automatic acceptance. Signed evidence also prevents posting a positive amount.
 - Method C counts the crop and its latency only when the worker would request it. The live runner checks the exact Patram revision and the scored CORD pixels and labels before inference.
+- The report compares the three methods on matched bills. Each split shows wrong accepts caught, retained and introduced, alongside correct accepts sent to review or abstention.
+- The release script runs the application, memory and frontend dependency audits and the configured-secret check independently after the build and tests. Any failure blocks the release. A failed memory setup also blocks release, without scanning a substitute environment.
 
 ## Release risks
 
