@@ -19,7 +19,7 @@ The blueprint uses template plans (`starter` services, `free` database) and is *
 4. Confirm `APP_ORIGIN=https://netzah.tech`, `PRODUCTION=true`, `DATABASE_NOTES=true`.
 5. Deploy and verify `python -m commander.cli migrate` completed.
 6. Check `/health/live`, `/health/ready` and `/health/worker`.
-7. For Document Intelligence, point `PATRAM_BASE_URL` at the private GPU runtime, set `PATRAM_MODEL_REVISION`, `DOCUMENT_INTELLIGENCE_ENABLED=true`, and `DOCUMENT_ADAPTER=patram_vllm` or `patram_transformers`.
+7. Keep document processing disabled until the GPU smoke test passes. Set the same private HTTPS `PATRAM_BASE_URL`, `PATRAM_MODEL`, 40-character `PATRAM_MODEL_REVISION` and `DOCUMENT_ADAPTER` on both the web service and the document worker. The blueprint only prompts for the endpoint on the document worker. For the web service add the endpoint and revision explicitly. For `patram_transformers`, set the shared `PATRAM_API_KEY` only on the document worker and the private GPU runtime. The web service does not need that secret. For `patram_vllm`, check the served revision separately. Enable `DOCUMENT_INTELLIGENCE_ENABLED=true` on the document worker first, then the web service. Keep the general run worker disabled for documents. Preserve these changes when syncing the blueprint.
 8. Run the production browser acceptance checklist in `docs/testing/PRODUCTION_ACCEPTANCE.md`.
 
 ## Health endpoints

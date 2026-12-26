@@ -9,6 +9,7 @@
 - The benchmark generator prints the inconsistent line amount, and the supplier heading is readable. The pinned CORD export was checked independently. See [dataset notes](DATASET.md).
 - Switching projects clears pending file and review state. Reviewers can filter by decision. The upload panel explains permitted samples.
 - PNG and JPEG are the only accepted raster decoders. Check dimensions before decoding, and limit PDF raster dimensions. The private runtime now requires a bearer key, serializes model initialization and rejects revision mismatch.
+- A cancellation during a model read now prevents publishing the late decision. Evidence and job completion share a transaction. Disabled document workers no longer advertise a heartbeat.
 
 ## Release risks
 

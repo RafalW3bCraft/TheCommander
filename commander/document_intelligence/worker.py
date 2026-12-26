@@ -24,9 +24,18 @@ class DocumentWorker:
         self.id = str(uuid.uuid4())
         self.adapter = adapter
         if self.adapter is None and settings.document_intelligence_enabled:
+            if (
+                settings.document_adapter == "patram_transformers"
+                and not settings.patram_api_key.strip()
+            ):
+                raise DomainError(
+                    "PATRAM_API_KEY is required on the private runtime worker", 503, "disabled"
+                )
             self.adapter = build_adapter(settings, transport)
 
     def heartbeat(self):
+        if not self.settings.document_intelligence_enabled or self.adapter is None:
+            return
         self.db.one(
             "INSERT INTO document_worker_heartbeats(id) VALUES (%s) ON CONFLICT(id) DO UPDATE SET seen_at=now() RETURNING id",
             (self.id,),

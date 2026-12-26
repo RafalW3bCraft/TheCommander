@@ -414,3 +414,66 @@ def test_private_read_must_confirm_model_and_revision(reply):
     )
     with pytest.raises(DomainError, match="Unexpected Patram"):
         adapter.read(bill_png(), "image/png", "prompt", "full")
+
+
+def test_cancel_during_focused_read_never_publishes_a_decision(settings):
+    configured = doc_settings(settings)
+    with TestClient(create_app(configured)) as client:
+        bootstrap(client, configured)
+        project = client.get("/api/projects").json()[0]
+        job = upload(client, project["id"]).json()
+        path = "/api/documents/" + job["id"]
+
+        class CancelOnCrop(TestDoubleAdapter):
+            def read(self, image, media_type, prompt, phase):
+                if phase == "focused":
+                    assert client.post(path + "/cancel").status_code == 200
+                return super().read(image, media_type, prompt, phase)
+
+        worker = DocumentWorker(
+            configured, CancelOnCrop(default_full=CLEAN_FULL, default_focused=CLEAN_FOCUSED)
+        )
+        worker.tick()
+        detail = client.get(path).json()
+        assert detail["status"] == "cancelled"
+        assert detail["decisions"] == detail["checks"] == detail["reads"] == []
+
+
+def test_disabled_worker_does_not_advertise_readiness(settings):
+    worker = DocumentWorker(settings)
+    worker.db.migrate()
+    worker.heartbeat()
+    assert worker.db.one("SELECT count(*) AS n FROM document_worker_heartbeats")["n"] == 0
+
+
+def test_live_worker_requires_runtime_key_and_pinned_revision(settings):
+    live = doc_settings(
+        settings,
+        document_adapter="patram_transformers",
+        patram_base_url="https://runtime.invalid",
+        patram_model_revision="a" * 40,
+    )
+    with pytest.raises(DomainError, match="PATRAM_API_KEY"):
+        DocumentWorker(live)
+    with pytest.raises(ValueError, match="PATRAM_MODEL_REVISION"):
+        type(settings)(**{**live.model_dump(), "patram_model_revision": "main"})
+
+
+def test_partial_evidence_rolls_back_if_checks_cannot_be_saved(settings, monkeypatch):
+    from commander.document_intelligence import pipeline
+
+    def fail_to_save(*args):
+        raise RuntimeError("simulated storage failure")
+
+    monkeypatch.setattr(pipeline, "_insert_checks", fail_to_save)
+    configured = doc_settings(settings)
+    with TestClient(create_app(configured)) as client:
+        bootstrap(client, configured)
+        project = client.get("/api/projects").json()[0]
+        job = upload(client, project["id"]).json()
+        DocumentWorker(
+            configured, TestDoubleAdapter(default_full=CLEAN_FULL, default_focused=CLEAN_FOCUSED)
+        ).tick()
+        detail = client.get("/api/documents/" + job["id"]).json()
+        assert detail["status"] == "failed"
+        assert detail["decisions"] == detail["reads"] == detail["extractions"] == []

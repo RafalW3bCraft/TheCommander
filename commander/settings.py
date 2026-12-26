@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 from typing import Literal
 
@@ -113,8 +114,8 @@ class Settings(BaseSettings):
                     "::1",
                 ):
                     raise ValueError("Plain HTTP Patram endpoints are limited to loopback")
-                if not self.patram_model_revision:
-                    raise ValueError("PATRAM_MODEL_REVISION is required for live Patram inference")
+                if not re.fullmatch(r"[0-9a-f]{40}", self.patram_model_revision):
+                    raise ValueError("PATRAM_MODEL_REVISION must pin a 40-character commit SHA")
         if self.production:
             from urllib.parse import urlsplit
 

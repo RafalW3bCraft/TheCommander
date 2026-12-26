@@ -56,9 +56,9 @@ def document_event(db, job_id, owner_id, kind: str, payload: dict | None = None)
 
 
 def _insert_read(
-    db, job_id, owner_id, phase, page_number, crop, result: PatramResult, prompt_version
+    conn, job_id, owner_id, phase, page_number, crop, result: PatramResult, prompt_version
 ):
-    db.one(
+    conn.execute(
         """INSERT INTO document_reads(job_id,owner_id,phase,page_number,crop,adapter_kind,model_id,
            model_revision,prompt_version,raw_response,parsed,parse_error,latency_ms)
            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
@@ -81,7 +81,7 @@ def _insert_read(
 
 
 def _insert_extractions(
-    db, job_id, owner_id, extraction: PatramExtraction, parsed: ParsedAmount, page_number
+    conn, job_id, owner_id, extraction: PatramExtraction, parsed: ParsedAmount, page_number
 ):
     for field in EXTRACTED_FIELDS:
         raw = getattr(extraction, field, None)
@@ -92,7 +92,7 @@ def _insert_extractions(
         if field == "grand_total" and parsed.value is not None:
             normalized = str(parsed.value)
             currency = parsed.currency
-        db.one(
+        conn.execute(
             """INSERT INTO document_extractions(job_id,owner_id,field_name,raw_value,normalized_value,
                currency,page_number,bbox,evidence_text) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
             (
@@ -109,9 +109,9 @@ def _insert_extractions(
         )
 
 
-def _insert_checks(db, job_id, owner_id, checks: list[VerificationCheck]):
+def _insert_checks(conn, job_id, owner_id, checks: list[VerificationCheck]):
     for check in checks:
-        db.one(
+        conn.execute(
             """INSERT INTO document_checks(job_id,owner_id,code,status,message,details)
                VALUES (%s,%s,%s,%s,%s,%s) RETURNING id""",
             (job_id, owner_id, check.code, check.status, check.message, db_json(check.details)),
@@ -218,10 +218,19 @@ def process_job(db, settings, job: dict, adapter: PatramAdapter) -> dict:
                 page.data,
             ),
         )
-    db.one(
-        "UPDATE document_jobs SET page_count=%s,stage='reading',adapter_kind=%s,model_id=%s,model_revision=%s,updated_at=now() WHERE id=%s RETURNING id",
-        (len(pages), adapter.adapter_kind, adapter.model_id, adapter.model_revision, job_id),
+    reading = db.one(
+        "UPDATE document_jobs SET page_count=%s,stage='reading',adapter_kind=%s,model_id=%s,model_revision=%s,updated_at=now() WHERE id=%s AND lease_token=%s AND status='running' RETURNING id",
+        (
+            len(pages),
+            adapter.adapter_kind,
+            adapter.model_id,
+            adapter.model_revision,
+            job_id,
+            lease_token,
+        ),
     )
+    if not reading:
+        return {"status": "cancelled"}
     document_event(db, job_id, owner_id, "stage", {"stage": "reading", "pages": len(pages)})
 
     full_reads: list[tuple[PageImage, PatramResult]] = []
@@ -229,17 +238,7 @@ def process_job(db, settings, job: dict, adapter: PatramAdapter) -> dict:
         if not _active(db, job_id, lease_token):
             return {"status": "cancelled"}
         result = adapter.read(page.data, page.media_type, FULL_PROMPT, "full")
-        _insert_read(db, job_id, owner_id, "full", page.page_number, None, result, PROMPT_VERSION)
         full_reads.append((page, result))
-
-    selected: tuple[PageImage, PatramResult] | None = None
-    for page, result in full_reads:
-        if result.parsed and result.parsed.grand_total and not result.parsed.abstain:
-            if selected is None:
-                selected = (page, result)
-            else:
-                selected = None  # multiple pages with candidate totals -> review path
-                break
 
     # If multiple pages contain candidates, keep the first page but force a REVIEW.
     candidate_pages = [
@@ -248,8 +247,7 @@ def process_job(db, settings, job: dict, adapter: PatramAdapter) -> dict:
         if result.parsed and result.parsed.grand_total and not result.parsed.abstain
     ]
     multiple_pages = len(candidate_pages) > 1
-    if candidate_pages:
-        selected = candidate_pages[0]
+    selected = candidate_pages[0] if candidate_pages else None
 
     quality = QualityAssessment()
     focused_result: PatramResult | None = None
@@ -262,16 +260,6 @@ def process_job(db, settings, job: dict, adapter: PatramAdapter) -> dict:
         if not _active(db, job_id, lease_token):
             return {"status": "cancelled"}
         focused_result = adapter.read(crop_bytes, "image/png", FOCUSED_PROMPT, "focused")
-        _insert_read(
-            db,
-            job_id,
-            owner_id,
-            "focused",
-            page.page_number,
-            focused_crop_meta,
-            focused_result,
-            FOCUSED_PROMPT_VERSION,
-        )
         full_extraction = full_result.parsed
         focused_extraction = focused_result.parsed
         if full_result.parse_error:
@@ -306,7 +294,6 @@ def process_job(db, settings, job: dict, adapter: PatramAdapter) -> dict:
                     details={"duplicate_of": duplicate},
                 )
             )
-        _insert_extractions(db, job_id, owner_id, full_extraction, outcome.parsed, page.page_number)
         page_number = page.page_number
     else:
         first_page, first_result = full_reads[0]
@@ -321,37 +308,62 @@ def process_job(db, settings, job: dict, adapter: PatramAdapter) -> dict:
         page_number = first_page.page_number
 
     decision = decide(outcome)
-    _insert_checks(db, job_id, owner_id, outcome.checks)
-    decision_row = db.one(
-        """INSERT INTO document_decisions(job_id,owner_id,status,field_name,normalized_value,currency,reason,evidence)
-           VALUES (%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
-        (
-            job_id,
-            owner_id,
-            decision.status,
-            decision.field_name,
-            decision.normalized_value,
-            decision.currency,
-            decision.reason,
-            db_json(decision.evidence),
-        ),
-    )
+    # Do not hold a database connection during inference. The conditional
+    # update serializes completion with cancellation and lease recovery. If
+    # any evidence insert fails, this transaction rolls back the status too.
     elapsed = int((time.monotonic() - started) * 1000)
-    updated = db.one(
-        """UPDATE document_jobs SET status='succeeded',stage='completed',processing_ms=%s,error=NULL,
-           duplicate_of=%s,completed_at=now(),updated_at=now()
-           WHERE id=%s AND owner_id=%s AND status='running' AND lease_token=%s RETURNING id""",
-        (elapsed, outcome.duplicate_of, job_id, owner_id, lease_token),
-    )
-    if not updated:
-        return {"status": "cancelled"}
-    document_event(
-        db,
-        job_id,
-        owner_id,
-        "decision",
-        {"decision_id": str(decision_row["id"]), "status": decision.status},
-    )
+    with db.connect() as conn:
+        updated = conn.execute(
+            """UPDATE document_jobs SET status='succeeded',stage='completed',processing_ms=%s,error=NULL,
+               duplicate_of=%s,completed_at=now(),updated_at=now(),lease_token=NULL,lease_until=NULL
+               WHERE id=%s AND owner_id=%s AND status='running' AND lease_token=%s RETURNING id""",
+            (elapsed, outcome.duplicate_of, job_id, owner_id, lease_token),
+        ).fetchone()
+        if not updated:
+            return {"status": "cancelled"}
+        for source_page, read in full_reads:
+            _insert_read(
+                conn, job_id, owner_id, "full", source_page.page_number, None, read, PROMPT_VERSION
+            )
+        if selected and focused_result:
+            _insert_read(
+                conn,
+                job_id,
+                owner_id,
+                "focused",
+                page_number,
+                focused_crop_meta,
+                focused_result,
+                FOCUSED_PROMPT_VERSION,
+            )
+            assert selected[1].parsed is not None
+            _insert_extractions(
+                conn, job_id, owner_id, selected[1].parsed, outcome.parsed, page_number
+            )
+        _insert_checks(conn, job_id, owner_id, outcome.checks)
+        decision_row = conn.execute(
+            """INSERT INTO document_decisions(job_id,owner_id,status,field_name,normalized_value,currency,reason,evidence)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
+            (
+                job_id,
+                owner_id,
+                decision.status,
+                decision.field_name,
+                decision.normalized_value,
+                decision.currency,
+                decision.reason,
+                db_json(decision.evidence),
+            ),
+        ).fetchone()
+        conn.execute(
+            """INSERT INTO document_events(job_id,owner_id,kind,payload)
+               VALUES (%s,%s,'decision',%s)""",
+            (
+                job_id,
+                owner_id,
+                db_json({"decision_id": str(decision_row["id"]), "status": decision.status}),
+            ),
+        )
     return {
         "status": "succeeded",
         "decision": decision.status,
