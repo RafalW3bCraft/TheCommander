@@ -39,7 +39,8 @@ INSTRUCTION_PATTERN = re.compile(
 LABELED_AMOUNT = re.compile(
     r"(?i)(grand\s+total|final\s+total|total\s+payable|net\s+payable|invoice\s+total|"
     r"bill\s+total|amount\s+payable|final\s+amount|total\s+amount)"
-    r"\s*[:\-]?\s*((?:₹|rs\.?|inr|\$|€|£)?\s*[0-9][0-9,.\s]*)"
+    r"\s*+:?\s*+([(+−–—-]?\s*+(?:₹|rs\.?|inr|rp\.?|idr|usd|eur|gbp|\$|€|£)?"
+    r"\s*+[(+−–—-]?\s*+\.?\d[\d,. \t]*(?:/-|[)%−–—-])?)"
 )
 
 
@@ -76,14 +77,12 @@ def instruction_found(text: str | None) -> str | None:
     return clean_text(match.group(0), 160) if match else None
 
 
-def labeled_final_amounts(text: str | None) -> list[ParsedAmount]:
+def labeled_final_amounts(text: str | None, currency: str | None = None) -> list[ParsedAmount]:
     if not text:
         return []
     found: list[ParsedAmount] = []
     for match in LABELED_AMOUNT.finditer(text):
-        parsed = parse_amount(match.group(2))
-        if parsed.value is not None:
-            found.append(parsed)
+        found.append(parse_amount(match.group(2), default_currency=currency))
     return found
 
 
@@ -240,7 +239,7 @@ def verify_extraction(
             )
         )
 
-    candidates = labeled_final_amounts(full_text + "\n" + focused_text)
+    candidates = labeled_final_amounts(full_text + "\n" + focused_text, currency)
     distinct = {
         (item.minor_units, item.currency) for item in candidates if item.minor_units is not None
     }

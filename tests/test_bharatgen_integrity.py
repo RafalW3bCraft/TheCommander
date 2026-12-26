@@ -239,3 +239,116 @@ def test_allow_private_https_and_loopback():
     for url in ("http://127.0.0.1:8009", "http://[::1]:8009", "https://private.invalid"):
         validate_live_settings(url, "a" * 40, "transformers", "fixture")
     validate_live_settings("http://localhost:8000/v1", "a" * 40, "vllm", "")
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "₹(1250)",
+        "(₹1,250)",
+        "₹−1250",
+        "-₹1250",
+        "1250-",
+        "₹12,50.00",
+        "12.3,40",
+        "12,34,56.00",
+        "INR 1250 USD",
+        "1250%",
+        "1O25",
+        "1..25",
+        "1,250.0.0",
+    ],
+)
+def test_signs_and_invalid_grouping_cannot_be_silently_accepted(raw):
+    amount = parse_amount(raw, default_currency="INR")
+    assert amount.value is None or amount.ambiguous
+    read = bill(grand_total=raw)
+    assert decide(verify_extraction(read, read)).status != "ACCEPT"
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("₹.50", "0.50"),
+        ("Rs. 1,23,456.78", "123456.78"),
+        ("₹ 1,250/-", "1250"),
+        ("₹१२५०", "1250"),
+        ("Rp. 50.000,00", "50000"),
+        ("USD 1,234,567.89", "1234567.89"),
+    ],
+)
+def test_valid_printed_formats_preserve_magnitude(raw, expected):
+    parsed = parse_amount(raw)
+    assert not parsed.ambiguous
+    assert parsed.value == Decimal(expected)
+
+
+@pytest.mark.parametrize(
+    "evidence",
+    ["Grand total: -₹1250", "Grand total: (1250)", "Grand total: ₹−1250", "Grand total: 1250-"],
+)
+def test_signed_evidence_prevents_positive_posting(evidence):
+    assert decide(verify_extraction(bill(evidence_text=evidence), bill())).status != "ACCEPT"
+
+
+def test_verified_method_only_charges_for_reads_used_by_worker():
+    data = BytesIO()
+    Image.new("RGB", (800, 600)).save(data, format="PNG")
+    absent = bill(found=False, abstain=True, grand_total=None).model_dump()
+    case = EvalCase(
+        "absent",
+        "receipt",
+        "test",
+        data.getvalue(),
+        "image/png",
+        None,
+        None,
+        absent,
+        bill().model_dump(),
+    )
+    single, reread, verified = evaluate_cases([case], "test_double", None)
+    assert verified["status"] == "ABSTAIN"
+    assert verified["model_calls"] == single["model_calls"] == 1
+    assert verified["latency_ms"] == single["latency_ms"]
+    assert reread["model_calls"] == 2
+
+
+@pytest.mark.parametrize("price", ["USD 250", "12,50.00", "−250"])
+def test_cord_requires_unambiguous_rupiah(tmp_path, price):
+    import json
+
+    (tmp_path / "test.json").write_text(
+        json.dumps([{"image_path": "a.png", "gt_parse": {"total": {"total_price": price}}}])
+    )
+    with pytest.raises(SystemExit, match="Invalid CORD amount"):
+        load_cord_cases(tmp_path)
+
+
+def test_cord_fingerprint_binds_eligible_pixels_and_labels(tmp_path, monkeypatch):
+    import json
+
+    from commander.document_intelligence import evaluate
+
+    path = tmp_path / "a.png"
+    image = Image.new("RGB", (120, 120), "green")
+    image.save(path)
+    manifest = tmp_path / "test.json"
+    manifest.write_text(
+        json.dumps([{"image_path": "a.png", "gt_parse": {"total": {"total_price": "5000"}}}])
+    )
+    cases = load_cord_cases(tmp_path)
+    digest = evaluate.cord_fingerprint(cases)
+    monkeypatch.setattr(evaluate, "CORD_FINGERPRINT", digest)
+    image.save(path, compress_level=0)
+    assert evaluate.verify_cord_cases(load_cord_cases(tmp_path)) == digest
+
+    image.putpixel((0, 0), (255, 0, 0))
+    image.save(path)
+    with pytest.raises(SystemExit, match="fingerprint"):
+        evaluate.verify_cord_cases(load_cord_cases(tmp_path))
+    cases[0].ground_truth_amount = Decimal("5001")
+    with pytest.raises(SystemExit, match="fingerprint"):
+        evaluate.verify_cord_cases(cases)
+    path.write_bytes(b"truncated")
+    with pytest.raises(SystemExit, match="Invalid CORD image"):
+        load_cord_cases(tmp_path)

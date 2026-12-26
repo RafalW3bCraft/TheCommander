@@ -12,6 +12,8 @@
 - A cancellation during a model read now prevents publishing the late decision. Evidence and job completion share a transaction. Disabled document workers no longer advertise a heartbeat.
 - The evaluation report separates accuracy, coverage and review rates by split with explicit denominators. Held-out runs exclude CORD. Judge labels with a missing amount key or conflicting currency are rejected.
 - The live submission script requires a Git revision and checks tracked files for changes. The evaluation CLI checks endpoint transport and pinned revision before sending any documents.
+- The amount parser preserves leading decimals and rejects signed totals, conflicting currencies and malformed grouping for automatic acceptance. Signed evidence also prevents posting a positive amount.
+- Method C counts the crop and its latency only when the worker would request it. The live runner checks the exact Patram revision and the scored CORD pixels and labels before inference.
 
 ## Release risks
 

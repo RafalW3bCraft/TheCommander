@@ -10,7 +10,7 @@ from commander.document_intelligence.contracts import ParsedAmount
 
 CURRENCY_PATTERNS = {
     "IDR": re.compile(r"(?:\bIDR\b|\bRp\.?(?=\s|\d|$)|\brupiah\b)", re.IGNORECASE),
-    "INR": re.compile(r"(?:₹|\bINR\b|\bRs\.?\b|\brupees?\b)", re.IGNORECASE),
+    "INR": re.compile(r"(?:₹|\bINR\b|\bRs\.?(?=\s|\d|$)|\brupees?\b)", re.IGNORECASE),
     "USD": re.compile(r"(?:\$|\bUSD\b|\bdollars?\b)", re.IGNORECASE),
     "EUR": re.compile(r"(?:€|\bEUR\b|\beuros?\b)", re.IGNORECASE),
     "GBP": re.compile(r"(?:£|\bGBP\b|\bpounds?\b)", re.IGNORECASE),
@@ -34,49 +34,31 @@ def normalize_currency(raw: str | None, text: str | None = None) -> str | None:
 
 
 def _strip_number(raw: str) -> tuple[str, bool]:
-    negative = bool(re.search(r"(^|\s)-\s*\d", raw))
+    # Keep the entire numeric field. Dropping signs, interior text or a leading
+    # decimal point can turn a refund or a fraction into a positive whole amount.
     cleaned = raw
     for pattern in CURRENCY_PATTERNS.values():
         cleaned = pattern.sub(" ", cleaned)
     cleaned = re.sub(r"(?i)\b(?:only|rupees?|inclusive|incl\.?|tax|total|amount)\b", " ", cleaned)
-    cleaned = cleaned.replace("/-", " ")
-    cleaned = re.sub(r"[^0-9,.\-]", " ", cleaned)
-    tokens = re.findall(r"-?\d[\d,.\s]*\d|-?\d", cleaned)
-    if not tokens:
-        return "", False
-    negative = negative or bool(re.search(r"\d\s+\d", tokens[0]))
-    token = tokens[0].replace(" ", "")
-    if len(tokens) > 1:
-        return token, True
-    return token, negative
+    token = cleaned.strip().removesuffix("/-").strip()
+    if not re.fullmatch(r"\d[\d,.]*|\.\d+", token):
+        return "", True
+    if token.startswith("."):
+        token = "0" + token
+    return token, len(detect_currencies(raw)) > 1
 
 
 def _separator_is_ambiguous(token: str) -> bool:
-    has_comma = "," in token
-    has_dot = "." in token
-    if has_comma and has_dot:
-        last_comma = token.rfind(",")
-        last_dot = token.rfind(".")
-        decimal_sep = "," if last_comma > last_dot else "."
-        return len(token) - token.rfind(decimal_sep) - 1 > 2
-    if has_comma:
-        groups = token.split(",")
-        if len(groups) == 2 and 1 <= len(groups[1]) <= 2:
-            return True
-        if re.fullmatch(r"\d{1,2}(?:,\d{2})*,\d{3}", token):
-            return False
-        return not bool(re.fullmatch(r"\d{1,3}(?:,\d{3})+", token))
-    if has_dot:
-        decimals = len(token.split(".")[-1])
-        return decimals > 2
-    return False
+    # Check the whole grouping, including the integer part of decimal amounts.
+    if re.fullmatch(r"(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.\d{1,2})?", token):
+        return False
+    return not bool(re.fullmatch(r"\d{1,3}(?:\.\d{3})+,\d{1,2}", token))
 
 
 def _to_decimal(token: str) -> Decimal | None:
     if not token:
         return None
-    sign = -1 if token.startswith("-") else 1
-    body = token.lstrip("-")
+    body = token
     has_comma = "," in body
     has_dot = "." in body
     try:
@@ -89,7 +71,7 @@ def _to_decimal(token: str) -> Decimal | None:
             normalized = body.replace(",", "")
         else:
             normalized = body
-        value = Decimal(normalized) * sign
+        value = Decimal(normalized)
         return value if value.is_finite() else None
     except InvalidOperation:
         return None
@@ -106,7 +88,7 @@ def parse_amount(raw: str | None, *, default_currency: str | None = None) -> Par
     if currency == "IDR" and re.fullmatch(r"\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?", token):
         token = token.replace(".", "").replace(",", ".")
     if not token:
-        return ParsedAmount(raw=text, reason="No numeric amount found")
+        return ParsedAmount(raw=text, ambiguous=extra_flag, reason="Invalid or signed amount")
     ambiguous = _separator_is_ambiguous(token) or extra_flag
     value = _to_decimal(token)
     if value is None or value < 0:
@@ -118,7 +100,7 @@ def parse_amount(raw: str | None, *, default_currency: str | None = None) -> Par
         minor_units=minor,
         currency=currency,
         ambiguous=ambiguous,
-        reason="Ambiguous numeric separators or multiple numbers" if ambiguous else None,
+        reason="Ambiguous grouping or conflicting currencies" if ambiguous else None,
     )
 
 

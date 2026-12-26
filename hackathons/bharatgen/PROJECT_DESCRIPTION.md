@@ -9,13 +9,13 @@ A repair shop receives an invoice for ₹1,100 in parts plus ₹198 in GST. A re
 ## How a bill moves through the system
 
 1. A reviewer selects a project and uploads a public or synthetic bill. The worker validates the file and renders the pages.
-2. Patram 1.5 reads the full page and locates the printed total. A second prompt asks it to read the cropped region. Neither prompt receives the answer key.
+2. Patram 1.5 reads the full page and locates the printed total. When the first reading returns a candidate, a second prompt asks it to read the cropped region. Neither prompt receives the answer key.
 3. TheCommander checks the two values and currencies, rejects non-final labels and tests the arithmetic supported by the printed fields. It flags conflicting evidence, ambiguous separators and poor scans.
 4. **ACCEPT** identifies a total that passed the checks. **REVIEW** puts conflicting evidence in front of a person. **ABSTAIN** records that a usable total could not be established. The reviewer can inspect the source, correct the result and export both decisions. No payment is initiated.
 
 ## How we measure silent errors
 
-A uses the full-page prediction alone. B requires agreement with a second reading. C adds the verification rules. All three use the same initial read, and B and C share the same crop. Report the cost per method separately from the actual shared inference cost.
+A uses the full-page prediction alone. B requires agreement with a second reading. C adds the verification rules. All three use the same initial read, and C reuses B’s crop when it has a candidate. Report the cost per method separately from the actual shared inference cost.
 
 For each split, report correct accepts divided by all accepts, accepts divided by labelled bills, the count of wrong accepts, review rate and abstention rate. For missing totals, count only an abstention as a successful detection. A method with zero accepts has undefined accepted accuracy.
 

@@ -16,4 +16,4 @@ These numbers come from scripted fixtures, not Patram. On a real GPU host run `R
 
 ## Reproducibility update · 26 December 2026
 
-The original fixture folder is historical. Its single-pass model cost and synthetic layout have been superseded. Rerunning the revised fixture suite produced 180 method rows for 60 cases, with 60 reads attributed to A and 120 each to B and C. The public test export passed integrity checks for 95 labelled receipts. Use [the live runner](REPRODUCE.md#full-track-3-evidence-run) for measured numbers.
+The original fixture folder is historical. Its single-pass model cost and synthetic layout have been superseded. Rerunning the revised fixture suite produced 180 method rows for 60 cases, with 60 reads attributed to A, 120 to B and 110 to C. Ten scripted first reads had no usable candidate. C skipped the crop for those decisions. The public test export passed integrity checks for 95 labelled receipts. Use [the live runner](REPRODUCE.md#full-track-3-evidence-run) for measured numbers.

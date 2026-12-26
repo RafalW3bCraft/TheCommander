@@ -43,6 +43,7 @@ from commander.document_intelligence.prompts import (
 )
 from commander.document_intelligence.synthetic import generate_synthetic_suite
 from commander.document_intelligence.verification import verify_extraction
+from commander.errors import DomainError
 
 
 @dataclass
@@ -180,14 +181,19 @@ def evaluate_cases(cases: list[EvalCase], adapter_kind: str, adapter: PatramAdap
     rows: list[dict[str, Any]] = []
     for case in cases:
         full, focused, quality = _read_case(case, adapter, adapter_kind)
+        # B always uses the crop. C follows the production worker's early exit.
+        verified_crop = focused if full.needs_focused_read else None
         baselines = {
             "A_raw_single_pass": _baseline_a(full),
             "B_focused_reread": _baseline_b(full, focused),
-            "C_commander_verified": _baseline_c(full, focused, quality),
+            "C_commander_verified": _baseline_c(full, verified_crop, quality),
         }
         labeled = getattr(case, "labeled", True)
         source_name = getattr(case, "source_name", "")
         for baseline, prediction in baselines.items():
+            uses_crop = baseline == "B_focused_reread" or (
+                baseline == "C_commander_verified" and verified_crop is not None
+            )
             value = prediction["value"]
             gt = case.ground_truth_amount
             normalized_correct = False
@@ -229,9 +235,8 @@ def evaluate_cases(cases: list[EvalCase], adapter_kind: str, adapter: PatramAdap
                     "missing_detected": labeled
                     and gt is None
                     and prediction["status"] == "ABSTAIN",
-                    "latency_ms": full.latency_ms
-                    + (0 if baseline == "A_raw_single_pass" else focused.latency_ms),
-                    "model_calls": 1 if baseline == "A_raw_single_pass" else 2,
+                    "latency_ms": full.latency_ms + (focused.latency_ms if uses_crop else 0),
+                    "model_calls": 2 if uses_crop else 1,
                     "adapter_kind": full.adapter_kind,
                     "model_id": full.model_id,
                     "model_revision": full.model_revision,
@@ -396,7 +401,7 @@ def _report(metrics: dict[str, Any], env: dict[str, Any], adapter_kind: str) -> 
             "",
             "Accuracy measures correct answers among labelled accepts. Coverage measures labelled "
             "accepts among labelled cases. Review and abstention rates include all cases. N/A means "
-            "the denominator is zero. Reads are per method. The two reread methods share model calls.",
+            "the denominator is zero. Reads are per method. C shares B’s crop only when the first read returns a candidate.",
         ]
     )
     if any(data.get("unlabeled_count") for data in metrics.values()):
@@ -464,6 +469,35 @@ def _write_outputs(out_dir: Path, rows, metrics, env, adapter_kind: str, results
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
 
+# Eligible CORD v2 test rows at the revision in scripts/export_cord_test.py.
+CORD_FINGERPRINT = "9ccd5262070e215e0711e2900bd96b79a1fbc7a9985eeec5d531d7649ec0a4f0"
+
+
+def cord_fingerprint(cases: list[EvalCase]) -> str:
+    """Bind the scored labels to the exact ordered RGB pixels, ignoring PNG compression."""
+    records = []
+    for case in cases:
+        with Image.open(io.BytesIO(case.image_bytes), formats=("PNG",)) as image:
+            records.append(
+                [
+                    case.id,
+                    str(case.ground_truth_amount),
+                    case.ground_truth_currency,
+                    image.width,
+                    image.height,
+                    _sha256(image.tobytes()),
+                ]
+            )
+    return _sha256(json.dumps(records, separators=(",", ":")).encode())
+
+
+def verify_cord_cases(cases: list[EvalCase]) -> str:
+    fingerprint = cord_fingerprint(cases)
+    if fingerprint != CORD_FINGERPRINT:
+        raise SystemExit("CORD fingerprint mismatch. Check the pinned export, labels and decoder.")
+    return fingerprint
+
+
 def load_cord_cases(cord_root: Path, limit: int | None = None) -> list[EvalCase]:
     """Load an explicitly exported CORD v2 test JSON/JSONL. Raw CORD is not bundled."""
     candidates = [cord_root / "test.json", cord_root / "test" / "test.json"]
@@ -495,11 +529,12 @@ def load_cord_cases(cord_root: Path, limit: int | None = None) -> list[EvalCase]
         if total is None:
             continue
         total_text = str(total).strip()
-        amount = parse_amount(total_text, default_currency="IDR").value
+        parsed = parse_amount(total_text, default_currency="IDR")
+        amount = parsed.value
         image_ref = entry.get("image_path") or entry.get("image") or entry.get("file_name")
         if not image_ref:
             continue
-        if amount is None:
+        if amount is None or parsed.ambiguous or parsed.currency != "IDR":
             raise SystemExit(f"Invalid CORD amount at entry {index}")
         image_path = Path(image_ref)
         if not image_path.is_absolute():
@@ -508,14 +543,18 @@ def load_cord_cases(cord_root: Path, limit: int | None = None) -> list[EvalCase]
             raise SystemExit("CORD image path outside export directory")
         if not image_path.is_file():
             raise SystemExit(f"Missing CORD image at entry {index}")
-        data = image_path.read_bytes()
+        try:
+            # Use the same decoding limits and metadata-free PNG as the document worker.
+            data = render_pages(image_path.read_bytes(), "image/png", 1, 25_000_000)[0].data
+        except (DomainError, OSError):
+            raise SystemExit(f"Invalid CORD image at entry {index}") from None
         cases.append(
             EvalCase(
                 id=f"cord-{index:05d}",
                 category="cord_v2_test_indonesian",
                 split="test",
                 image_bytes=data,
-                media_type="image/png" if data.startswith(b"\x89PNG") else "image/jpeg",
+                media_type="image/png",
                 ground_truth_amount=amount,
                 ground_truth_currency="IDR" if amount is not None else None,
                 notes="CORD v2 test split; Indonesian receipts are reported separately.",
@@ -667,6 +706,9 @@ def main(argv: list[str] | None = None):
     )
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--cord-root", type=Path)
+    parser.add_argument(
+        "--verify-cord", action="store_true", help="Require the complete pinned CORD test inputs"
+    )
     parser.add_argument("--input-dir", type=Path)
     parser.add_argument("--labels", type=Path)
     parser.add_argument("--model", default="bharatgenai/Patram1.5-7B")
@@ -678,6 +720,8 @@ def main(argv: list[str] | None = None):
     parser.add_argument("--seed", type=int, default=20261221)
     args = parser.parse_args(argv)
 
+    if args.verify_cord and (args.suite != "cord" or args.limit is not None):
+        parser.error("--verify-cord requires --suite cord without --limit")
     if args.limit is not None and args.limit < 1:
         parser.error("limit must be positive")
     if args.suite == "all" and args.limit:
@@ -727,11 +771,14 @@ def main(argv: list[str] | None = None):
     if not cases:
         raise SystemExit("No evaluation cases selected")
 
+    fingerprint = verify_cord_cases(cases) if args.verify_cord else None
     started = time.monotonic()
     rows = evaluate_cases(cases, adapter_kind, adapter)
     metrics = summarize(rows)
     env = environment_info(adapter_kind, revision)
     env["model_id"] = adapter.model_id if adapter else TestDoubleAdapter.model_id
+    if fingerprint:
+        env["cord_fingerprint"] = fingerprint
     env["suite"] = args.suite
     env["seed"] = args.seed
     env["split"] = args.split

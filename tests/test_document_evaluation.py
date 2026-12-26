@@ -35,7 +35,14 @@ def test_metrics_report_coverage_and_accuracy_together():
         assert summary["incorrect_accept_rate"] is not None
         assert summary["accepted_coverage"] is not None
         assert summary["missing_answer_detected"] == 10
-        assert summary["model_calls"] == (60 if name == "A_raw_single_pass" else 120)
+        assert (
+            summary["model_calls"]
+            == {
+                "A_raw_single_pass": 60,
+                "B_focused_reread": 120,
+                "C_commander_verified": 110,  # Ten cases have no first-pass candidate.
+            }[name]
+        )
     assert metrics["C_commander_verified"]["accepted_coverage"] < 1
     assert metrics["C_commander_verified"]["accepted_accuracy"] == 1.0
 

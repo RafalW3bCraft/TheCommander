@@ -21,6 +21,10 @@ class PatramResult:
     model_revision: str
     latency_ms: int
 
+    @property
+    def needs_focused_read(self) -> bool:
+        return bool(self.parsed and self.parsed.grand_total and not self.parsed.abstain)
+
 
 class PatramAdapter(Protocol):
     adapter_kind: str

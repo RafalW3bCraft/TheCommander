@@ -9,7 +9,10 @@ esac
 : "${PATRAM_BASE_URL:?Configure a private Patram endpoint}"
 : "${PATRAM_MODEL_REVISION:?Pin the 40-character model revision}"
 : "${CORD_ROOT:?Supply the pinned CORD test export}"
-[[ "$PATRAM_MODEL_REVISION" =~ ^[0-9a-f]{40}$ ]] || { echo "Expected a commit SHA" >&2; exit 2; }
+if [[ "$PATRAM_MODEL_REVISION" != 02bef1fe7f87ee19288aacca852a7314567e3d96 ]]; then
+  echo "Expected the Patram 1.5 revision in MODEL_SETUP.md" >&2
+  exit 2
+fi
 if [[ "$PATRAM_ADAPTER" == transformers ]]; then
   : "${PATRAM_API_KEY:?The private runtime requires a bearer key}"
 fi
@@ -36,7 +39,7 @@ uv sync --frozen
 import json
 import os
 from pathlib import Path
-from commander.document_intelligence.evaluate import load_cord_cases, validate_live_settings
+from commander.document_intelligence.evaluate import load_cord_cases, validate_live_settings, verify_cord_cases
 from scripts.export_cord_test import DATASET, REVISION
 
 validate_live_settings(
@@ -52,14 +55,16 @@ if len(json.loads((root / "test.json").read_text())) != 100:
 cases = load_cord_cases(root)
 if len(cases) != 95:
     raise SystemExit("Expected exactly 95 labelled totals from the pinned CORD export")
-print(f"Eligible CORD receipts: {len(cases)}/100")
+print(f"Eligible CORD receipts: {len(cases)}/100, fingerprint {verify_cord_cases(cases)}")
 PY
 RUN_PATRAM_GPU=1 .venv/bin/python -m pytest -q tests/test_document_patram_live.py
 mkdir -p .runtime
 out="$(mktemp -d .runtime/patram-XXXXXXXX)"
 for suite in synthetic cord; do
   check_checkout "$commit" >/dev/null
-  SUITE="$suite" OUT="$out/$suite" ./hackathons/bharatgen/run_evaluation.sh
+  options=()
+  if [[ "$suite" == cord ]]; then options+=(--verify-cord); fi
+  SUITE="$suite" OUT="$out/$suite" ./hackathons/bharatgen/run_evaluation.sh "${options[@]}"
 done
 check_checkout "$commit" >/dev/null
 {

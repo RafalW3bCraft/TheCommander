@@ -241,11 +241,7 @@ def process_job(db, settings, job: dict, adapter: PatramAdapter) -> dict:
         full_reads.append((page, result))
 
     # If multiple pages contain candidates, keep the first page but force a REVIEW.
-    candidate_pages = [
-        (page, result)
-        for page, result in full_reads
-        if result.parsed and result.parsed.grand_total and not result.parsed.abstain
-    ]
+    candidate_pages = [(page, result) for page, result in full_reads if result.needs_focused_read]
     multiple_pages = len(candidate_pages) > 1
     selected = candidate_pages[0] if candidate_pages else None
 
