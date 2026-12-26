@@ -34,10 +34,6 @@ services:
         value: "true"
       - key: SANDBOX_ENABLED
         value: "false"
-      - key: DOCUMENT_INTELLIGENCE_ENABLED
-        value: "false"
-      - key: DOCUMENT_ADAPTER
-        value: disabled
       - key: MAX_RUN_SECONDS
         value: "180"
 
@@ -72,56 +68,6 @@ services:
         value: "true"
       - key: SANDBOX_ENABLED
         value: "false"
-      - key: DOCUMENT_INTELLIGENCE_ENABLED
-        value: "false"
-      - key: DOCUMENT_ADAPTER
-        value: disabled
-      - key: MAX_RUN_SECONDS
-        value: "180"
-
-  - type: worker
-    name: thecommander-document-worker
-    runtime: docker
-    dockerfilePath: ./Dockerfile
-    dockerContext: .
-    dockerCommand: python -m commander.document_intelligence.worker
-    branch: main
-    region: ohio
-    plan: starter
-    numInstances: 1
-    maxShutdownDelaySeconds: 240
-    autoDeploy: false
-    envVars:
-      - key: DATABASE_URL
-        fromDatabase:
-          name: thecommander-db
-          property: connectionString
-      - key: DATABASE_SCHEMA
-        value: commander
-      - key: DATABASE_NOTES
-        value: "true"
-      - key: ENCRYPTION_KEY
-        sync: false
-      - key: BOOTSTRAP_TOKEN
-        sync: false
-      - key: APP_ORIGIN
-        value: https://netzah.tech
-      - key: PRODUCTION
-        value: "true"
-      - key: SANDBOX_ENABLED
-        value: "false"
-      - key: DOCUMENT_INTELLIGENCE_ENABLED
-        value: "false"
-      - key: DOCUMENT_ADAPTER
-        value: disabled
-      - key: PATRAM_BASE_URL
-        sync: false
-      - key: PATRAM_API_KEY
-        sync: false
-      - key: PATRAM_MODEL
-        value: bharatgenai/Patram1.5-7B
-      - key: PATRAM_MODEL_REVISION
-        sync: false
       - key: MAX_RUN_SECONDS
         value: "180"
 

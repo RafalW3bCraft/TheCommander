@@ -1,16 +1,4 @@
-[WebServer] INFO:     Started server process [124211]
-[WebServer] INFO:     Waiting for application startup.
-[WebServer] INFO:     Application startup complete.
-[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8010 (Press CTRL+C to quit)
-
-Running 1 test using 1 worker
-
-(node:124371) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✘  1 [webkit] › e2e/documents.spec.ts:17:1 › documents upload, verify, review, correct and export (8ms)
-
-
-  1) [webkit] › e2e/documents.spec.ts:17:1 › documents upload, verify, review, correct and export ──
+Historical WebKit launch error (excerpt)
 
     Error: browserType.launch: 
     ╔══════════════════════════════════════════════════════╗
@@ -26,15 +14,3 @@ Running 1 test using 1 worker
     ║ <3 Playwright Team                                   ║
     ╚══════════════════════════════════════════════════════╝
 
-    Error Context: test-results/documents-documents-upload-verify-review-correct-and-export-webkit/error-context.md
-
-    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
-    test-results/documents-documents-upload-verify-review-correct-and-export-webkit/trace.zip
-    Usage:
-
-        npx playwright show-trace test-results/documents-documents-upload-verify-review-correct-and-export-webkit/trace.zip
-
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-  1 failed
-    [webkit] › e2e/documents.spec.ts:17:1 › documents upload, verify, review, correct and export ───

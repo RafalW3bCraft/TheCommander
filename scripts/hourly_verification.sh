@@ -22,8 +22,8 @@ run_check() {
 }
 
 run_check "git_status" git status --porcelain
-run_check "ruff" .venv/bin/ruff check commander tests scripts main.py memory_service patram_runtime
-run_check "ruff_format" .venv/bin/ruff format --check commander tests scripts main.py memory_service patram_runtime
+run_check "ruff" .venv/bin/ruff check commander tests scripts main.py memory_service
+run_check "ruff_format" .venv/bin/ruff format --check commander tests scripts main.py memory_service
 run_check "mypy" .venv/bin/mypy commander
 run_check "frontend_format" npm --prefix frontend run format:check
 run_check "frontend_lint" npm --prefix frontend run lint

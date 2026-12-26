@@ -16,9 +16,8 @@ The repository preserves its MIT license, Git history, prior hackathon work, and
 - Sandbox workspace (code and browser) with containment boundaries, approvals and evidence, disabled until explicitly configured.
 - Provider connections for Nebius, OpenAI, Anthropic, Vultr, GitHub, Tavily and workspace notes; credentials are encrypted at rest.
 - Optional PostgreSQL-backed notes for multi-service deployments.
-- **BharatGen Track 3 Document Intelligence**: bounded PNG/JPEG/PDF upload, Patram 1.5 HTTP adapters, structured extraction, deterministic verification, ACCEPT/REVIEW/ABSTAIN routing, human review and reproducible evaluation harness.
 - **VisionPsy Track 2 Visual Operator**: competition-specific implementation is intentionally deferred until the published 11–17 January 2027 development window.
 
 ## Verified status
 
-Local backend and Chromium browser verification are available in this workspace. Live Nebius/Tavily/GitHub acceptance is historical and requires current credentials. Real Patram GPU inference, CORD v2 evaluation, Render deployment, `netzah.tech` cutover and VisionPsy evaluation are not claimed as complete. See `docs/audit/KNOWN_LIMITATIONS.md`.
+Local backend and Chromium browser verification are available in this workspace. Live Nebius/Tavily/GitHub acceptance is historical and requires current credentials. Render deployment, `netzah.tech` cutover and VisionPsy evaluation are not claimed as complete. See `docs/audit/KNOWN_LIMITATIONS.md`.

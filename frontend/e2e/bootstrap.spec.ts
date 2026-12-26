@@ -30,7 +30,6 @@ test("first-time owner onboarding, provider setup, AI request, refresh and re-lo
   ).toBeVisible();
 
   for (const name of [
-    "Documents",
     "Sandbox",
     "Memory",
     "Skills",

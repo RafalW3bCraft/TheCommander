@@ -8,7 +8,7 @@
 - Remotes: `origin https://github.com/RafalW3bCraft/TheCommander.git`
 - Remote branches inspected: `origin/main` (`66dad75`), `origin/vultr` (`50f7c0c`, contained in main), `origin/feat/enhance-codex-+` (`9cf3f2d`, contained in main), `origin/rebuild/personal-ai` (`25de359`, historical).
 - Recovery branch: `audit/thecommander-baseline` at `66dad75`.
-- Additive work branches created from the baseline: `engineering/product-stabilization`, `feature/patram-document-intelligence`, `feature/visionpsy-visual-operator`, `integration/thecommander-next`, `release/production`.
+- Additive work branches created from the baseline: `engineering/product-stabilization`, `feature/visionpsy-visual-operator`, `integration/thecommander-next`, `release/production`.
 
 ## Baseline verification
 Environment: Python 3.13.5, Node 22.24.0, Docker 26.1.5, isolated PostgreSQL 17 container on `127.0.0.1:55432`.

@@ -36,7 +36,7 @@ TOKEN="$("$PYTHON_BIN" -c 'import secrets; print(secrets.token_urlsafe(40))')"
 PRODUCTION=true APP_ORIGIN=https://127.0.0.1:8443 \
 DATABASE_URL="$TEST_DATABASE_URL" DATABASE_SCHEMA=commander_prod_smoke \
 ENCRYPTION_KEY="$KEY" BOOTSTRAP_TOKEN="$TOKEN" DATABASE_NOTES=true \
-DOCUMENT_INTELLIGENCE_ENABLED=false SANDBOX_ENABLED=false \
+SANDBOX_ENABLED=false \
 WORKSPACE_ROOT=".runtime/prod-smoke-notes" \
 "$UVICORN_BIN" commander.api:create_app --factory --host 127.0.0.1 --port 8443 \
   --ssl-keyfile "$tmpdir/key.pem" --ssl-certfile "$tmpdir/cert.pem" --no-access-log \
