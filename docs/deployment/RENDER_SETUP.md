@@ -24,3 +24,22 @@ The blueprint uses template plans (`starter` services, `free` database) and is *
 - `/health/live`: process liveness.
 - `/health/ready`: database and optional sandbox-runner readiness.
 - `/health/worker`: run-worker heartbeat freshness (503 when offline).
+
+## Temporary free deployment
+
+Choose `render.free.yaml` explicitly in the Render Blueprint form. Review the
+plan before applying it. It should list only one free Docker web service and
+one free PostgreSQL database in Singapore. Use a workspace with an unused free
+database slot. External database access is disabled.
+
+The web service supervises the API and worker in a single container. Both use
+the same database and migration lock. The service can sleep, delaying scheduled
+work until it wakes. The free database expires after 30 days. Use synthetic
+data only. Export any needed records before expiry.
+
+Render generates `ENCRYPTION_KEY` and `BOOTSTRAP_TOKEN` at creation. Keep
+both private. Retrieve the bootstrap token from the web service's Environment
+page to create the first owner. Do not regenerate the encryption key when
+redeploying. The default origin is the service's Render HTTPS URL. If a custom
+domain is verified later, set `APP_ORIGIN` to its exact HTTPS origin and
+redeploy. Check `/health/ready` and `/health/worker` after deployment.

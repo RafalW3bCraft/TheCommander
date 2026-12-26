@@ -1,0 +1,34 @@
+# Temporary deployment only. Free Postgres expires after 30 days.
+# The worker runs only while the web service is awake.
+services:
+  - type: web
+    name: thecommander-app
+    runtime: docker
+    branch: main
+    region: singapore
+    plan: free
+    autoDeployTrigger: "off"
+    dockerCommand: python -m commander.render_preview
+    healthCheckPath: /health/ready
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: thecommander-preview-db
+          property: connectionString
+      - key: DATABASE_NOTES
+        value: "true"
+      - key: ENCRYPTION_KEY
+        generateValue: true
+      - key: BOOTSTRAP_TOKEN
+        generateValue: true
+      - key: PRODUCTION
+        value: "true"
+      - key: SANDBOX_ENABLED
+        value: "false"
+
+databases:
+  - name: thecommander-preview-db
+    region: singapore
+    plan: free
+    postgresMajorVersion: "17"
+    ipAllowList: []
