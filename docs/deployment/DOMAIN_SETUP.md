@@ -15,7 +15,7 @@
 2. Copy the exact Render-generated apex A/ALIAS/ANAME and ownership TXT values; do not invent addresses.
 3. Add `www` only if Render provides the matching CNAME and configure a canonical redirect to the apex.
 4. Set `APP_ORIGIN=https://netzah.tech` with no trailing slash and `PRODUCTION=true`.
-5. Wait for TLS issuance, then verify HTTP→HTTPS redirect, certificate validity, secure cookies, login, SSE, uploads and static assets.
+5. Wait for TLS issuance, then verify HTTP→HTTPS redirect, certificate validity, secure cookies, login, SSE and static assets.
 6. Record the previous DNS values before changes for rollback.
 
 If Render does not support apex A/ALIAS on the chosen setup, use `commander.netzah.tech` after owner confirmation rather than disturbing existing services.

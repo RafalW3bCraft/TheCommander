@@ -9,7 +9,6 @@
 - Fernet-encrypted provider credentials; write-only browser forms; secret redaction in errors and logs.
 - Owner/project filters and composite foreign keys; cross-owner IDs return 404.
 - Exact-hash, single-use external-write approvals bound to connection revision and expiry.
-- Bounded document uploads (magic bytes, MIME, size, pages, pixels) and untrusted-document handling.
 - Sandbox execution disabled until an isolated runner is configured; task code never runs in the API process.
 - Dependency audits and secret scanning in the verification pipeline.
 

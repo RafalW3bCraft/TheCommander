@@ -72,48 +72,6 @@
     ]
   },
   {
-    "id": "FEAT-009",
-    "name": "Document upload and worker pipeline",
-    "status": "BROWSER_VERIFIED",
-    "evidence": [
-      "frontend/e2e/documents.spec.ts",
-      "tests/test_document_intelligence.py"
-    ]
-  },
-  {
-    "id": "FEAT-010",
-    "name": "Document verification and three-state decision",
-    "status": "INTEGRATION_VERIFIED",
-    "evidence": [
-      "tests/test_document_intelligence.py"
-    ]
-  },
-  {
-    "id": "FEAT-011",
-    "name": "Document human review and audit trail",
-    "status": "BROWSER_VERIFIED",
-    "evidence": [
-      "frontend/e2e/documents.spec.ts"
-    ]
-  },
-  {
-    "id": "FEAT-012",
-    "name": "Document evaluation harness",
-    "status": "INTEGRATION_VERIFIED",
-    "evidence": [
-      "tests/test_document_evaluation.py",
-      "hackathons/bharatgen/evaluation/fixture-run/"
-    ]
-  },
-  {
-    "id": "FEAT-013",
-    "name": "Real Patram 1.5 inference",
-    "status": "BLOCKED",
-    "evidence": [
-      "tests/test_document_patram_live.py"
-    ]
-  },
-  {
     "id": "FEAT-014",
     "name": "VisionPsy visual operator",
     "status": "BLOCKED",

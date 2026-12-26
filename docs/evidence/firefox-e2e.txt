@@ -1,3 +1,4 @@
+Historical Firefox run (excerpt). Totals include retired functionality.
 [WebServer] INFO:     Started server process [117727]
 [WebServer] INFO:     Waiting for application startup.
 [WebServer] INFO:     Application startup complete.
@@ -8,7 +9,6 @@ Running 13 tests using 1 worker
 (node:117892) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
   ✓   1 [firefox] › e2e/accounts.spec.ts:17:1 › operator invitation creates a private account with revocable independent sessions (22.6s)
-  ✓   2 [firefox] › e2e/documents.spec.ts:17:1 › documents upload, verify, review, correct and export (15.7s)
   ✓   3 [firefox] › e2e/sandbox.spec.ts:4:1 › sandbox displays evidence and requires deliberate exact approval (7.1s)
   ✓   4 [firefox] › e2e/workflows.spec.ts:21:1 › desktop owner memory connections three skills approvals and receipts (26.8s)
   ✓   5 [firefox] › e2e/workflows.spec.ts:162:1 › mobile keyboard schedule survives closed page and can be edited paused deleted (13.6s)

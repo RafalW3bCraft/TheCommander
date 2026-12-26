@@ -6,29 +6,21 @@
 - Hardening tests: `tests/test_hardening.py`.
 - OpenAPI and generated TypeScript: `docs/openapi.json`, `frontend/src/api-schema.d.ts`.
 
-## Document Intelligence
-- Backend tests: `tests/test_document_intelligence.py`.
-- Evaluation tests: `tests/test_document_evaluation.py`.
-- Gated live GPU test: `tests/test_document_patram_live.py` (skipped unless `RUN_PATRAM_GPU=1`).
-- Test-double harness run: `hackathons/bharatgen/evaluation/fixture-run/` (clearly labelled, not model accuracy).
-- Example fictional bills: `hackathons/bharatgen/examples/clean_bill.png`, `inconsistent_bill.png`.
-- Browser journey: `frontend/e2e/documents.spec.ts`; screenshot `docs/evidence/documents-mobile.png` after final run.
-
 ## Dependency and security
 - `npm audit --audit-level=high`: 0 vulnerabilities.
 - `pip-audit --local --skip-editable`: no known vulnerabilities after locked upgrades.
 - Secret scan: `scripts/scan_secrets.py` passed.
 
 ## Docker smoke
-- `docs/evidence/docker-smoke.txt`: production image build, `$PORT`, health checks, run worker, document worker, upload and PostgreSQL notes.
+- `docs/evidence/docker-smoke.txt`: production image build, `$PORT`, health checks, run worker and PostgreSQL notes.
 
 ## Production/deployment
 - Render blueprint: `render.yaml`.
 - Domain DNS inspection: `docs/deployment/DOMAIN_SETUP.md`.
 - Production acceptance status: `docs/testing/PRODUCTION_ACCEPTANCE.md` (NOT RUN / BLOCKED).
 
-## Final test evidence
-Final backend/browser counts are in `docs/evidence/test-results.json` and `docs/testing/BROWSER_TEST_REPORT.md` after the final run.
+## Historical test evidence
+Historical backend/browser counts are in `docs/evidence/test-results.json` and `docs/testing/BROWSER_TEST_REPORT.md` after the final run.
 
 ## Policies, business and attribution
 - Policy suite: `docs/policies/` (13 documents, rendered in-app from `frontend/src/policies.generated.ts`).

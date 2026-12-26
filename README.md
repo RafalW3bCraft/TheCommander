@@ -1,24 +1,15 @@
 # TheCommander — Personal AI
 
 Owner-controlled personal AI engineering assistant with persistent memory, project
-scope, scoped research/GitHub tools, exact approvals, durable schedules, a gated
-sandbox workspace and **BharatGen Track 3 Document Intelligence** using Patram 1.5.
+scope, scoped research/GitHub tools, exact approvals, durable schedules and a gated
+sandbox workspace.
 
 Current product status and remaining blockers are in
 [docs/audit/KNOWN_LIMITATIONS.md](docs/audit/KNOWN_LIMITATIONS.md) and
 [docs/CODEX_CONTINUATION.md](docs/CODEX_CONTINUATION.md). The supported runtime is
-FastAPI + React/Vite + PostgreSQL + separate run and document workers.
+FastAPI + React/Vite + PostgreSQL + a separate run worker.
 
-## Document Intelligence (BharatGen)
-
-The Documents workspace accepts bounded PNG/JPEG/PDF bills, runs the real Patram
-1.5 HTTP adapter when a private GPU runtime is configured, verifies printed final
-totals with deterministic checks, and routes each answer to ACCEPT, REVIEW or
-ABSTAIN. A clearly labelled test double is available for offline tests only and is
-refused in production. See [hackathons/bharatgen/README.md](hackathons/bharatgen/README.md).
-
-Real Patram GPU inference, live benchmark results, Render deployment and the
-`netzah.tech` cutover are **not yet verified** in this environment. VisionPsy
+VisionPsy
 competition work is deferred until the published 11–17 January 2027 window; see
 [hackathons/visionpsy/README.md](hackathons/visionpsy/README.md).
 
@@ -29,7 +20,6 @@ disposable offline Python and constrained Playwright containers, project-scoped
 jobs, exact expiring browser approvals, containment receipts and evidence export.
 Sandbox execution is disabled until explicitly configured; task code never runs in
 the API. Historical Vultr notes remain in `docs/VULTR_*.md`.
-
 
 An owner-controlled engineering assistant with persistent memory, three reusable
 skills, scoped connections, scheduled background work and exact approval for
@@ -135,7 +125,7 @@ The policy documents are operational drafts pending operator and legal review.
 - [Business readiness assessment](docs/business/BUSINESS_READINESS.md)
 
 **Business status:** not yet ready for public or commercial launch. Local
-verification is complete; production deployment, live Patram inference, legal
+verification is complete; production deployment, legal
 review and owner approvals remain open. See
 [docs/business/BUSINESS_READINESS.md](docs/business/BUSINESS_READINESS.md).
 

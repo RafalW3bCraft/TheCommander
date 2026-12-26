@@ -185,48 +185,6 @@
       ]
     },
     {
-      "title": "documents.spec.ts",
-      "file": "documents.spec.ts",
-      "column": 0,
-      "line": 0,
-      "specs": [
-        {
-          "title": "documents upload, verify, review, correct and export",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 120000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "firefox",
-              "projectName": "firefox",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 16149,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-12-21T17:14:20.835Z",
-                  "annotations": [],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "9111b41e0f82b685c9ea-b577619985fa81d935fc",
-          "file": "documents.spec.ts",
-          "line": 17,
-          "column": 1
-        }
-      ]
-    },
-    {
       "title": "policies.spec.ts",
       "file": "policies.spec.ts",
       "column": 0,
@@ -717,5 +675,6 @@
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0
-  }
+  },
+  "scope": "Historical excerpt. Only retained suites are listed. Overall statistics refer to the original run."
 }

@@ -10,8 +10,7 @@ The operator must list the actual providers enabled in its deployment.
 | OpenAI / Anthropic / Vultr | Optional inference | Same as above when explicitly selected | No automatic fallback |
 | Tavily | Research search | Query and approved domains | Search results persisted as evidence |
 | GitHub | Repository reads and approved issue writes | Repository metadata/issues; approved issue content | Writes require exact approval |
-| Hugging Face / Patram GPU runtime | Document reading | Uploaded/rendered document images and versioned prompt | Private GPU runtime; gated model access |
-| PostgreSQL host (e.g. Render) | Storage | Application records, encrypted credentials, optional notes/documents | Operator must configure backups/TLS |
+| PostgreSQL host (e.g. Render) | Storage | Application records, encrypted credentials, optional notes | Operator must configure backups/TLS |
 | Vultr sandbox (optional) | Code/browser tasks | Goal, bounded output, screenshots | Disabled unless configured |
 | Optional Mem0/pgvector index | Derived memory search | Bounded memory prefix and local embedding | Private service; own backup policy |
 

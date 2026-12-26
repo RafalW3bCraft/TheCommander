@@ -4,7 +4,7 @@
   "pages": 11,
   "policies": "verified",
   "memory": "persisted across reload and re-login",
-  "documents": "uploaded and processed (test double)",
   "pageErrors": [],
-  "serverErrors": []
+  "serverErrors": [],
+  "scope": "Historical excerpt. Totals refer to the original build and include retired functionality."
 }
