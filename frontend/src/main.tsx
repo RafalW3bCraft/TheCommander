@@ -247,8 +247,9 @@ function App() {
                 />
               </label>
               <small id="bootstrap-help">
-                Read the token from the local .env.runtime file created by
-                setup.
+                On Render, open the web service’s Environment page and copy
+                BOOTSTRAP_TOKEN. For local setup, use .env.runtime. Keep this
+                token private.
               </small>
             </>
           )}

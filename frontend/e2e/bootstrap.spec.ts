@@ -19,6 +19,11 @@ test("first-time owner onboarding, provider setup, AI request, refresh and re-lo
     ),
   ).toBeVisible();
 
+  await expect(
+    page.getByLabel("Bootstrap token", { exact: true }),
+  ).toHaveAccessibleDescription(
+    /On Render,.*Environment.*BOOTSTRAP_TOKEN.*local setup.*\.env\.runtime/,
+  );
   await page.getByLabel("Username", { exact: true }).fill(username);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page
