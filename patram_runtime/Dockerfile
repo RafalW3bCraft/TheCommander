@@ -6,7 +6,7 @@ COPY pyproject.toml ./
 RUN python -c 'import tomllib; print(*tomllib.load(open("pyproject.toml","rb"))["project"]["dependencies"],sep="\n")' > requirements.txt \
     && pip install --no-cache-dir -r requirements.txt \
     && pip check \
-    && python -c 'import torch; from transformers import AutoModelForImageTextToText, AutoProcessor; assert torch.version.cuda' \
+    && python -c 'import torch, torchvision, einops; from transformers import AutoModelForImageTextToText, AutoProcessor; assert torch.version.cuda' \
     && useradd --create-home --uid 10003 runtime
 COPY server.py /app/server.py
 USER runtime

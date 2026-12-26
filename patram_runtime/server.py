@@ -54,14 +54,14 @@ def _load() -> tuple[Any, Any]:
         raise RuntimeError("PATRAM_MODEL_REVISION must pin the exact Hugging Face revision")
     if not torch.cuda.is_available():
         raise RuntimeError("Patram 1.5 requires an authorized CUDA GPU")
-    _processor = AutoProcessor.from_pretrained(
+    processor = AutoProcessor.from_pretrained(
         MODEL_ID,
         revision=MODEL_REVISION,
         token=HF_TOKEN,
         trust_remote_code=True,
         local_files_only=LOCAL_FILES_ONLY,
     )
-    _model = AutoModelForImageTextToText.from_pretrained(
+    model = AutoModelForImageTextToText.from_pretrained(
         MODEL_ID,
         revision=MODEL_REVISION,
         token=HF_TOKEN,
@@ -70,7 +70,9 @@ def _load() -> tuple[Any, Any]:
         device_map="auto",
         local_files_only=LOCAL_FILES_ONLY,
     )
-    _model.eval()
+    model.eval()
+    # Publish the pair only after initialization succeeds. A failed load must be retryable.
+    _processor, _model = processor, model
     return _processor, _model
 
 

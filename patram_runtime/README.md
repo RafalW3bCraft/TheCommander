@@ -56,3 +56,15 @@ Real GPU inference has **not** been executed in the offline development
 environment. Do not describe test-double output as Patram accuracy. Run
 `tests/test_document_patram_live.py` with `RUN_PATRAM_GPU=1` on the authorized
 GPU host and save its evidence before claiming live verification.
+
+## Offline runtime checks
+
+From the repository root, run this in the runtime environment before opening the worker queue.
+
+```sh
+HF_HUB_OFFLINE=1 uv run --project patram_runtime python -m unittest patram_runtime.test_server
+```
+
+The tests use real image transforms and tensors with mocked model loading. They check rejection of unauthorized requests, handling of missing CUDA, failed initialization, image ordering and decoding of generated tokens. They do not validate recognition quality or load the gated weights.
+
+BharatGen lists Torch 2.10.0 and Transformers 4.57.6 as its tested versions. The project selects newer packages because the dependency audit flagged both older versions. The tested offline combination uses CPU builds of Torch 2.15.0 and torchvision 0.29.2, einops 0.8.2 and Transformers 5.25.0. A real GPU and the exact Patram revision must still pass the live bill check before deployment. If the custom model code fails to load, keep the worker disabled and record the incompatibility.

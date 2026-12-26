@@ -9,6 +9,8 @@ dependencies = [
     "pydantic>=2.8,<3",
     "pillow>=10,<14",
     "torch==2.15.0",
+    "torchvision==0.29.2",
+    "einops==0.8.2",
     "transformers==5.25.0",
     "accelerate>=1,<2",
     "huggingface-hub>=2.4,<3",
