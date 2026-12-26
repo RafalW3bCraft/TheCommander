@@ -1461,6 +1461,9 @@ function SchedulePanel({ project }: { project?: string }) {
 }
 function ConnectionsPage({ isOperator }: { isOperator: boolean }) {
   const [items, setItems] = useState<Connection[]>([]);
+  const [importResult, setImportResult] = useState<
+    components["schemas"]["ImportConnectionsView"] | null
+  >(null);
   const [operatorPassword, setOperatorPassword] = useState("");
   const { run: runJob, ...job } = useJob();
   const refresh = useCallback(
@@ -1497,12 +1500,16 @@ function ConnectionsPage({ isOperator }: { isOperator: boolean }) {
           onSubmit={(event) => {
             event.preventDefault();
             void runJob(async () => {
+              setImportResult(null);
               await api("/auth/reauthenticate", "POST", {
                 password: operatorPassword,
               });
               setOperatorPassword("");
-              await api("/connections/import-environment", "POST");
-              await refresh();
+              const result = await api<
+                components["schemas"]["ImportConnectionsView"]
+              >("/connections/import-environment", "POST");
+              setItems(result.connections);
+              setImportResult(result);
             });
           }}
         >
@@ -1525,6 +1532,27 @@ function ConnectionsPage({ isOperator }: { isOperator: boolean }) {
           <button className="secondary" disabled={job.busy} type="submit">
             Import configured server credentials
           </button>
+          <div role="status">
+            {importResult && (
+              <>
+                <p>
+                  {importResult.imported.length
+                    ? "Imported " +
+                      importResult.imported.join(", ") +
+                      ". Use Test connection for each provider before running tasks."
+                    : "No new credentials were imported."}{" "}
+                  Existing and revoked connections were left unchanged.
+                </p>
+                {Object.entries(importResult.skipped ?? {}).map(
+                  ([kind, reason]) => (
+                    <p key={kind}>
+                      Skipped {kind}. {reason}
+                    </p>
+                  ),
+                )}
+              </>
+            )}
+          </div>
         </form>
       )}
       {items.map((c) => (

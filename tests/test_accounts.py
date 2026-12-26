@@ -7,6 +7,7 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 from test_workflows import app as workflow_app
+from test_workflows import run_task
 
 from commander import accounts, auth
 from commander.connections import Connections
@@ -287,3 +288,25 @@ def test_disabled_account_memory_outbox_never_dispatches(app):
 
     assert sync_one(db, NeverDispatch()) is False
     assert db.one("SELECT 1 FROM memory_index_jobs WHERE owner_id=%s", (account,))
+
+
+def test_usage_stays_with_the_account_that_ran_the_task(app, settings):
+    client = app[0]
+    other, _ = personal_client(client, invitation(client)["token"])
+    assert run_task(app, settings)["status"] == "succeeded"
+    assert client.get("/api/budgets").json()["usage"][0]["tokens"]["total_tokens"] == 50
+    assert other.get("/api/budgets").json()["usage"] == []
+
+
+def test_first_owner_validation_never_consumes_bootstrap_on_bad_input(settings):
+    from commander.api import create_app
+
+    with TestClient(create_app(settings)) as client:
+        data = {"username": "   ", "password": PASSWORD, "token": settings.bootstrap_token}
+        assert client.post("/api/auth/bootstrap", json=data).status_code == 422
+        data["username"] = "  operator  "
+        response = client.post("/api/auth/bootstrap", json={**data, "token": "é" * 36})
+        assert response.status_code == 403
+        assert settings.bootstrap_token not in response.text
+        assert client.get("/api/auth/status").json()["bootstrap_required"]
+        assert client.post("/api/auth/bootstrap", json=data).json()["username"] == "operator"

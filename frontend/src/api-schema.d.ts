@@ -1355,6 +1355,10 @@ export interface components {
     ImportConnectionsView: {
       /** Imported */
       imported: string[];
+      /** Skipped */
+      skipped: {
+        [key: string]: string;
+      };
       /** Connections */
       connections: components["schemas"]["ConnectionView"][];
     };

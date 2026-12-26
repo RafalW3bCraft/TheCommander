@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from cryptography.fernet import Fernet
+from pydantic import ValidationError
 
 from commander import auth
 from commander.db import json
@@ -15,7 +16,11 @@ KINDS = ("nebius", "github", "tavily", "workspace", "openai", "anthropic", "vult
 
 def usable_secret(value):
     return bool(
-        value and not any(part in value.lower() for part in ("your-", "change-this", "placeholder"))
+        value
+        and value.isascii()
+        and value.isprintable()
+        and not any(c.isspace() for c in value)
+        and not any(part in value.lower() for part in ("your-", "change-this", "placeholder"))
     )
 
 
@@ -290,6 +295,7 @@ class Connections:
         require_operator(self.db, owner)
 
         imported = []
+        skipped = {}
         for kind, key in [
             ("nebius", self.settings.nebius_api_key),
             ("openai", self.settings.openai_api_key),
@@ -304,14 +310,25 @@ class Connections:
                 "SELECT 1 FROM connections WHERE owner_id=%s AND kind=%s", (owner, kind)
             ):
                 continue
-            if usable_secret(key) and (kind != "github" or self.settings.github_repository):
-                self.save(
-                    owner,
-                    kind,
-                    ConnectionInput(
-                        secret=key,
-                        repository=self.settings.github_repository if kind == "github" else "",
-                    ),
+            if not key:
+                continue
+            if not usable_secret(key) or len(key) > 4096:
+                skipped[kind] = (
+                    "Check the server credential for placeholders, spaces or invalid characters and length."
                 )
-                imported.append(kind)
-        return {"imported": imported, "connections": self.list(owner)}
+                continue
+            repository = self.settings.github_repository if kind == "github" else ""
+            try:
+                data = ConnectionInput(secret=key, repository=repository)
+            except ValidationError:
+                # Never return Pydantic inputs, which can include credentials.
+                skipped[kind] = "Check the server configuration."
+                if kind == "github":
+                    skipped[kind] = "Set GITHUB_REPOSITORY to owner/repository."
+                continue
+            if kind == "github" and not repository:
+                skipped[kind] = "Set GITHUB_REPOSITORY to owner/repository."
+                continue
+            self.save(owner, kind, data)
+            imported.append(kind)
+        return {"imported": imported, "skipped": skipped, "connections": self.list(owner)}

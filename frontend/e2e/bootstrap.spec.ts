@@ -57,12 +57,20 @@ test("first-time owner onboarding, provider setup, AI request, refresh and re-lo
       exact: true,
     }),
   });
-  await nebius
-    .getByLabel("API credential", { exact: true })
-    .fill("offline-fixture-secret");
-  await nebius
-    .getByRole("button", { name: "Save connection", exact: true })
-    .click();
+  const importButton = page.getByRole("button", {
+    name: "Import configured server credentials",
+  });
+  await page.getByLabel("Operator password", { exact: true }).fill(password);
+  await importButton.click();
+  await expect(page.getByText(/Imported nebius\./)).toBeVisible();
+  await expect(
+    page.getByText(/Skipped github\. Set GITHUB_REPOSITORY/),
+  ).toBeVisible();
+  await page.getByLabel("Operator password", { exact: true }).fill(password);
+  await importButton.click();
+  await expect(
+    page.getByText(/No new credentials were imported/),
+  ).toBeVisible();
   await nebius
     .getByRole("button", { name: "Test connection", exact: true })
     .click();
@@ -96,6 +104,10 @@ test("first-time owner onboarding, provider setup, AI request, refresh and re-lo
   ).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
+  await page.getByText("Usage and limits", { exact: true }).click();
+  await expect(page.getByText(/Latest inference: 50 tokens/)).toBeVisible({
+    timeout: 15000,
+  });
   await page.reload();
   await expect(
     page.getByRole("heading", { name: "Assistant", exact: true }),

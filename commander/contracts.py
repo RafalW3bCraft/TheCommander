@@ -18,6 +18,13 @@ class Login(Strict):
 class Bootstrap(Login):
     token: str = Field(min_length=32, max_length=200)
 
+    @field_validator("username")
+    @classmethod
+    def username_not_blank(cls, value):
+        if not value.strip():
+            raise ValueError("Enter a username")
+        return value.strip()
+
 
 class ProjectInput(Strict):
     name: str = Field(min_length=1, max_length=120)
@@ -345,6 +352,7 @@ class NoteReceiptView(NoteListView):
 
 class ImportConnectionsView(BaseModel):
     imported: list[str]
+    skipped: dict[str, str]
     connections: list[ConnectionView]
 
 

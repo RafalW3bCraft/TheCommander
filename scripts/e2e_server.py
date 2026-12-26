@@ -30,6 +30,13 @@ settings = Settings(
     workspace_root=Path(".runtime") / schema,
     app_origin=os.environ.get("E2E_APP_ORIGIN", "http://127.0.0.1:8010"),
     api_rate_limit_per_minute=5000,
+    nebius_api_key="offline-test-credential",
+    github_token="offline-test-credential",
+    github_repository="invalid-repository",
+    anthropic_api_key="",
+    openai_api_key="",
+    vultr_api_key="",
+    tavily_api_key="",
 )
 db = Database(settings)
 db.migrate()

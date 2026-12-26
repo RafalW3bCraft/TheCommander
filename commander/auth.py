@@ -27,7 +27,7 @@ def throttle(db, key, limit=10):
 
 
 def bootstrap(db, settings, data):
-    if not secrets.compare_digest(data.token, settings.bootstrap_token):
+    if not secrets.compare_digest(data.token.encode(), settings.bootstrap_token.encode()):
         raise DomainError("Invalid bootstrap token", 403)
     with db.connect() as conn:
         conn.execute("SELECT pg_advisory_xact_lock(714894)")

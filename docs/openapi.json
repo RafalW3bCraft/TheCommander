@@ -10690,6 +10690,13 @@
             "type": "array",
             "title": "Imported"
           },
+          "skipped": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Skipped"
+          },
           "connections": {
             "items": {
               "$ref": "#/components/schemas/ConnectionView"
@@ -10701,6 +10708,7 @@
         "type": "object",
         "required": [
           "imported",
+          "skipped",
           "connections"
         ],
         "title": "ImportConnectionsView"

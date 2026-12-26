@@ -1087,3 +1087,37 @@ def test_cancel_does_not_clobber_success_committed_while_waiting(app, settings):
 def test_release_has_no_legacy_command_routes(app):
     for path in ["/execute", "/workflow", "/proxy-image", "/generate-image"]:
         assert app[0].get(path).status_code == 404
+
+
+@pytest.mark.parametrize("repository", ["", "https://github.com/fictional/project"])
+def test_environment_import_skips_invalid_inputs_without_exposing_them(settings, repository):
+    settings.nebius_api_key = "test-invalid with spaces"
+    settings.openai_api_key = "x" * 4097
+    settings.github_token = "test-private-credential"
+    settings.github_repository = repository
+    settings.tavily_api_key = "test-valid-credential"
+    with TestClient(create_app(settings, Vendor().transport())) as client:
+        owner = client.post(
+            "/api/auth/bootstrap",
+            json={
+                "username": "owner",
+                "password": "fictional-password",
+                "token": settings.bootstrap_token,
+            },
+        ).json()
+        client.headers["X-CSRF-Token"] = owner["csrf"]
+        response = client.post("/api/connections/import-environment")
+        response.raise_for_status()
+        assert response.json()["imported"] == ["tavily"]
+        assert set(response.json()["skipped"]) == {"nebius", "openai", "github"}
+        for private in (
+            settings.nebius_api_key,
+            settings.openai_api_key,
+            settings.github_token,
+            settings.tavily_api_key,
+            repository,
+        ):
+            if private:
+                assert private not in response.text
+        settings.github_repository = "fictional/project"
+        assert client.post("/api/connections/import-environment").json()["imported"] == ["github"]
